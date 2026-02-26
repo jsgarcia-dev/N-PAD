@@ -1,0 +1,297 @@
+import { invoke } from "@tauri-apps/api/core";
+import { Editor } from "@tiptap/react";
+import { useAppStore } from "../../store/useAppStore";
+import { ColorPickerDropdown } from "./ColorPickerDropdown";
+import { CalcPopup } from "./CalcPopup";
+
+interface Props {
+  editor: Editor | null;
+}
+
+function Sep() {
+  return <div className="w-px h-5 bg-gray-300 mx-0.5 shrink-0" />;
+}
+
+interface BtnProps {
+  onClick: () => void;
+  active?: boolean;
+  title: string;
+  disabled?: boolean;
+  children: React.ReactNode;
+}
+
+function Btn({ onClick, active, title, disabled, children }: BtnProps) {
+  return (
+    <button
+      onClick={onClick}
+      title={title}
+      disabled={disabled}
+      className={[
+        "px-2 py-1 text-sm rounded transition-colors shrink-0",
+        "disabled:opacity-40 disabled:cursor-not-allowed",
+        active
+          ? "bg-gray-300 text-gray-900 font-semibold"
+          : "text-gray-700 hover:bg-gray-200",
+      ].join(" ")}
+    >
+      {children}
+    </button>
+  );
+}
+
+interface MenuItemProps {
+  label: string;
+  shortcut?: string;
+  onClick: () => void;
+}
+
+function MenuItem({ label, shortcut, onClick }: MenuItemProps) {
+  return (
+    <button
+      onClick={onClick}
+      className="w-full flex justify-between items-center px-3 py-1.5 hover:bg-gray-100 text-left text-sm gap-6"
+    >
+      <span>{label}</span>
+      {shortcut && (
+        <span className="text-xs text-gray-400 shrink-0">{shortcut}</span>
+      )}
+    </button>
+  );
+}
+
+interface DropdownMenuProps {
+  label: string;
+  children: React.ReactNode;
+}
+
+function DropdownMenu({ label, children }: DropdownMenuProps) {
+  return (
+    <div className="relative group">
+      <button className="px-2 py-0.5 text-sm rounded hover:bg-gray-200 text-gray-700">
+        {label}
+      </button>
+      <div className="hidden group-hover:block absolute top-full left-0 bg-white border border-gray-200 rounded shadow-lg py-1 z-50 min-w-[180px]">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function Toolbar({ editor }: Props) {
+  const {
+    tabs,
+    activeTabId,
+    isSplitView,
+    toggleSplitView,
+    toggleSidebar,
+    toggleZenMode,
+  } = useAppStore();
+  const activeTab = tabs.find((t) => t.id === activeTabId);
+
+  async function handleSave() {
+    if (!activeTab) return;
+    try {
+      await invoke("write_file", {
+        path: activeTab.path,
+        content: activeTab.content,
+      });
+      useAppStore.getState().markDirty(activeTabId!, false);
+    } catch (err) {
+      console.error("Save failed:", err);
+    }
+  }
+
+  async function handleSaveAs() {
+    if (!activeTab) return;
+    try {
+      const path = await invoke<string | null>("save_file_dialog", {
+        defaultName: activeTab.title,
+      });
+      if (path) {
+        const finalPath = path.endsWith(".md") ? path : `${path}.md`;
+        await invoke("write_file", {
+          path: finalPath,
+          content: activeTab.content,
+        });
+        useAppStore.getState().updateTabPath(activeTabId!, finalPath);
+        useAppStore.getState().markDirty(activeTabId!, false);
+      }
+    } catch (err) {
+      console.error("Save As failed:", err);
+    }
+  }
+
+  const e = editor;
+  const noEditor = !e;
+
+  return (
+    <div className="flex flex-col border-b border-gray-200 bg-gray-50 shrink-0">
+      {/* Menu bar */}
+      <div className="flex items-center gap-1 px-3 py-1 border-b border-gray-100 text-sm">
+        <span className="font-bold text-gray-700 mr-2 text-base select-none">
+          N-PAD
+        </span>
+        <Sep />
+        <DropdownMenu label="Arquivo">
+          <MenuItem label="Salvar" shortcut="Ctrl+S" onClick={handleSave} />
+          <MenuItem
+            label="Salvar Como"
+            shortcut="Ctrl+Shift+S"
+            onClick={handleSaveAs}
+          />
+        </DropdownMenu>
+        <DropdownMenu label="Exibir">
+          <MenuItem
+            label="Toggle Sidebar"
+            shortcut="Ctrl+B"
+            onClick={toggleSidebar}
+          />
+          <MenuItem
+            label="Split View"
+            shortcut="Ctrl+\\"
+            onClick={toggleSplitView}
+          />
+          <MenuItem label="Zen Mode" shortcut="F11" onClick={toggleZenMode} />
+        </DropdownMenu>
+      </div>
+
+      {/* Formatting bar */}
+      <div className="flex items-center gap-0.5 px-2 py-1 flex-wrap">
+        {/* Heading selector */}
+        <select
+          className="text-xs border border-gray-200 rounded px-1.5 py-1 mr-1 bg-white text-gray-700 cursor-pointer"
+          disabled={noEditor}
+          onChange={(e) => {
+            if (!editor) return;
+            const v = e.target.value;
+            if (v === "p") editor.chain().focus().setParagraph().run();
+            else
+              editor
+                .chain()
+                .focus()
+                .setHeading({ level: parseInt(v) as 1 | 2 | 3 })
+                .run();
+          }}
+          value={
+            editor?.isActive("heading", { level: 1 })
+              ? "1"
+              : editor?.isActive("heading", { level: 2 })
+              ? "2"
+              : editor?.isActive("heading", { level: 3 })
+              ? "3"
+              : "p"
+          }
+        >
+          <option value="p">Parágrafo</option>
+          <option value="1">Título 1</option>
+          <option value="2">Título 2</option>
+          <option value="3">Título 3</option>
+        </select>
+
+        <Sep />
+
+        <Btn
+          onClick={() => e?.chain().focus().toggleBold().run()}
+          active={e?.isActive("bold") ?? false}
+          title="Negrito (Ctrl+B)"
+          disabled={noEditor}
+        >
+          <strong>B</strong>
+        </Btn>
+        <Btn
+          onClick={() => e?.chain().focus().toggleItalic().run()}
+          active={e?.isActive("italic") ?? false}
+          title="Itálico (Ctrl+I)"
+          disabled={noEditor}
+        >
+          <em>I</em>
+        </Btn>
+        <Btn
+          onClick={() => e?.chain().focus().toggleUnderline().run()}
+          active={e?.isActive("underline") ?? false}
+          title="Sublinhado"
+          disabled={noEditor}
+        >
+          <u>U</u>
+        </Btn>
+        <Btn
+          onClick={() => e?.chain().focus().toggleStrike().run()}
+          active={e?.isActive("strike") ?? false}
+          title="Tachado"
+          disabled={noEditor}
+        >
+          <s>S</s>
+        </Btn>
+
+        <Sep />
+
+        <Btn
+          onClick={() => e?.chain().focus().toggleBulletList().run()}
+          active={e?.isActive("bulletList") ?? false}
+          title="Lista"
+          disabled={noEditor}
+        >
+          ≡
+        </Btn>
+        <Btn
+          onClick={() => e?.chain().focus().toggleOrderedList().run()}
+          active={e?.isActive("orderedList") ?? false}
+          title="Lista numerada"
+          disabled={noEditor}
+        >
+          1.
+        </Btn>
+        <Btn
+          onClick={() => e?.chain().focus().toggleTaskList().run()}
+          active={e?.isActive("taskList") ?? false}
+          title="Checklist"
+          disabled={noEditor}
+        >
+          ☑
+        </Btn>
+
+        <Sep />
+
+        <Btn
+          onClick={() =>
+            e
+              ?.chain()
+              .focus()
+              .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+              .run()
+          }
+          title="Inserir tabela"
+          disabled={noEditor}
+        >
+          ⊞
+        </Btn>
+        <Btn
+          onClick={() => e?.chain().focus().setHorizontalRule().run()}
+          title="Linha horizontal"
+          disabled={noEditor}
+        >
+          —
+        </Btn>
+
+        <Sep />
+
+        <ColorPickerDropdown editor={editor} />
+
+        <CalcPopup editor={editor} />
+
+        <div className="flex-1" />
+
+        <Btn
+          onClick={toggleSplitView}
+          active={isSplitView}
+          title="Split View (Ctrl+\\)"
+        >
+          ⊟
+        </Btn>
+        <Btn onClick={toggleSidebar} title="Toggle Sidebar (Ctrl+B)">
+          ☰
+        </Btn>
+      </div>
+    </div>
+  );
+}
