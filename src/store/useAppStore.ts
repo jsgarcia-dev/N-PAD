@@ -1,0 +1,108 @@
+import { create } from "zustand";
+import { Tab, FileEntry, AppConfig } from "../types";
+
+interface AppStore {
+  // Config
+  config: AppConfig;
+  setConfig: (config: AppConfig) => void;
+  setWorkspacePath: (path: string) => void;
+
+  // File tree
+  fileTree: FileEntry[];
+  setFileTree: (tree: FileEntry[]) => void;
+
+  // Tabs
+  tabs: Tab[];
+  activeTabId: string | null;
+  splitTabId: string | null;
+  isSplitView: boolean;
+
+  openTab: (tab: Omit<Tab, "isDirty">) => void;
+  closeTab: (id: string) => void;
+  setActiveTab: (id: string) => void;
+  setSplitTab: (id: string | null) => void;
+  toggleSplitView: () => void;
+  markDirty: (id: string, dirty: boolean) => void;
+  updateTabContent: (id: string, content: string) => void;
+  updateTabPath: (id: string, newPath: string) => void;
+
+  // UI state
+  isSidebarVisible: boolean;
+  isZenMode: boolean;
+  toggleSidebar: () => void;
+  toggleZenMode: () => void;
+}
+
+export const useAppStore = create<AppStore>((set, get) => ({
+  config: { workspace_path: null, theme: "light" },
+  setConfig: (config) => set({ config }),
+  setWorkspacePath: (path) =>
+    set((s) => ({ config: { ...s.config, workspace_path: path } })),
+
+  fileTree: [],
+  setFileTree: (fileTree) => set({ fileTree }),
+
+  tabs: [],
+  activeTabId: null,
+  splitTabId: null,
+  isSplitView: false,
+
+  openTab: (tab) =>
+    set((s) => {
+      const existing = s.tabs.find((t) => t.path === tab.path);
+      if (existing) return { activeTabId: existing.id };
+      const newTab: Tab = { ...tab, isDirty: false };
+      return { tabs: [...s.tabs, newTab], activeTabId: newTab.id };
+    }),
+
+  closeTab: (id) =>
+    set((s) => {
+      const newTabs = s.tabs.filter((t) => t.id !== id);
+      const newActive =
+        s.activeTabId === id
+          ? newTabs[newTabs.length - 1]?.id ?? null
+          : s.activeTabId;
+      const newSplit = s.splitTabId === id ? null : s.splitTabId;
+      return {
+        tabs: newTabs,
+        activeTabId: newActive,
+        splitTabId: newSplit,
+        isSplitView: newSplit ? s.isSplitView : false,
+      };
+    }),
+
+  setActiveTab: (id) => set({ activeTabId: id }),
+  setSplitTab: (id) => set({ splitTabId: id, isSplitView: !!id }),
+  toggleSplitView: () =>
+    set((s) => ({ isSplitView: !s.isSplitView, splitTabId: null })),
+
+  markDirty: (id, dirty) =>
+    set((s) => ({
+      tabs: s.tabs.map((t) => (t.id === id ? { ...t, isDirty: dirty } : t)),
+    })),
+
+  updateTabContent: (id, content) =>
+    set((s) => ({
+      tabs: s.tabs.map((t) =>
+        t.id === id ? { ...t, content, isDirty: true } : t
+      ),
+    })),
+
+  updateTabPath: (id, newPath) =>
+    set((s) => ({
+      tabs: s.tabs.map((t) =>
+        t.id === id
+          ? {
+              ...t,
+              path: newPath,
+              title: newPath.split(/[\\/]/).pop() ?? newPath,
+            }
+          : t
+      ),
+    })),
+
+  isSidebarVisible: true,
+  isZenMode: false,
+  toggleSidebar: () => set((s) => ({ isSidebarVisible: !s.isSidebarVisible })),
+  toggleZenMode: () => set((s) => ({ isZenMode: !s.isZenMode })),
+}));
