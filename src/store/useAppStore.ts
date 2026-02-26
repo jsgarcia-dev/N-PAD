@@ -33,7 +33,7 @@ interface AppStore {
   toggleZenMode: () => void;
 }
 
-export const useAppStore = create<AppStore>((set, get) => ({
+export const useAppStore = create<AppStore>((set, _get) => ({
   config: { workspace_path: null, theme: "light" },
   setConfig: (config) => set({ config }),
   setWorkspacePath: (path) =>

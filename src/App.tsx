@@ -1,50 +1,48 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
-import "./App.css";
+import { useTauriInit } from "./hooks/useTauriInit";
+import { useAppStore } from "./store/useAppStore";
+import { WelcomeScreen } from "./components/WelcomeScreen";
+import "./index.css";
 
 function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+  useTauriInit();
+  const workspacePath = useAppStore((s) => s.config.workspace_path);
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
+  if (!workspacePath) {
+    return <WelcomeScreen />;
   }
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
-
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div className="flex flex-col h-screen bg-white text-gray-900 overflow-hidden">
+      {/* Toolbar placeholder */}
+      <div className="border-b border-gray-200 bg-gray-50 flex items-center px-3 py-1 text-sm text-gray-500 gap-2">
+        <span className="font-semibold text-gray-700">N-PAD</span>
+        <span className="text-gray-300">|</span>
+        <span>Toolbar — em breve</span>
       </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
-    </main>
+      {/* Main area */}
+      <div className="flex flex-1 overflow-hidden">
+        <div
+          className="border-r border-gray-200 bg-gray-50 text-sm text-gray-500 p-2 overflow-y-auto"
+          style={{ width: "var(--sidebar-width)" }}
+        >
+          Sidebar — em breve
+        </div>
+        <div className="flex-1 flex flex-col overflow-hidden">
+          {/* TabBar placeholder */}
+          <div className="border-b border-gray-200 bg-gray-50 h-9 flex items-center px-2 text-xs text-gray-400">
+            Abas — em breve
+          </div>
+          {/* Editor area */}
+          <div className="flex-1 flex items-center justify-center text-gray-400 text-sm">
+            Abra uma nota na sidebar
+          </div>
+        </div>
+      </div>
+      {/* StatusBar placeholder */}
+      <div className="border-t border-gray-200 bg-gray-100 h-6 flex items-center px-3 text-xs text-gray-500">
+        Status bar — em breve
+      </div>
+    </div>
   );
 }
 
