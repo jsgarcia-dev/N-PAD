@@ -1,47 +1,130 @@
+import { useEffect } from "react";
+import { listen } from "@tauri-apps/api/event";
+import { invoke } from "@tauri-apps/api/core";
 import { useTauriInit } from "./hooks/useTauriInit";
+import { useFileTree } from "./hooks/useFileTree";
 import { useAppStore } from "./store/useAppStore";
 import { WelcomeScreen } from "./components/WelcomeScreen";
+import { Toolbar } from "./components/Toolbar/Toolbar";
+import { Sidebar } from "./components/Sidebar/Sidebar";
+import { SplitView } from "./components/SplitView/SplitView";
+import { StatusBar } from "./components/StatusBar/StatusBar";
 import "./index.css";
 
 function App() {
   useTauriInit();
-  const workspacePath = useAppStore((s) => s.config.workspace_path);
+  const {
+    config,
+    isSidebarVisible,
+    isZenMode,
+    tabs,
+    markDirty,
+    updateTabContent,
+  } = useAppStore();
+  const { refresh } = useFileTree();
 
-  if (!workspacePath) {
-    return <WelcomeScreen />;
+  // Start file watcher when workspace is set
+  useEffect(() => {
+    if (!config.workspace_path) return;
+    invoke("start_watcher", { path: config.workspace_path }).catch((err) =>
+      console.error("Watcher failed:", err)
+    );
+    return () => {
+      invoke("stop_watcher").catch(() => {});
+    };
+  }, [config.workspace_path]);
+
+  // Listen for external file changes
+  useEffect(() => {
+    let unlisten: (() => void) | undefined;
+    listen<string>("file-changed", (event) => {
+      const changedPath = event.payload;
+      const openTab = tabs.find((t) => t.path === changedPath);
+      if (openTab && !openTab.isDirty) {
+        invoke<string>("read_file", { path: changedPath })
+          .then((content) => {
+            updateTabContent(openTab.id, content);
+            markDirty(openTab.id, false);
+          })
+          .catch(console.error);
+      }
+      refresh();
+    }).then((fn) => {
+      unlisten = fn;
+    });
+    return () => unlisten?.();
+  }, [tabs]);
+
+  // Global keyboard shortcuts
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      // Ctrl+B: toggle sidebar
+      if (e.ctrlKey && !e.shiftKey && e.key === "b") {
+        e.preventDefault();
+        useAppStore.getState().toggleSidebar();
+      }
+      // Ctrl+\: split view
+      if (e.ctrlKey && e.key === "\\") {
+        e.preventDefault();
+        useAppStore.getState().toggleSplitView();
+      }
+      // F11: zen mode
+      if (e.key === "F11") {
+        e.preventDefault();
+        useAppStore.getState().toggleZenMode();
+      }
+      // Ctrl+W: close active tab
+      if (e.ctrlKey && e.key === "w") {
+        e.preventDefault();
+        const aid = useAppStore.getState().activeTabId;
+        if (aid) useAppStore.getState().closeTab(aid);
+      }
+      // Ctrl+S: save
+      if (e.ctrlKey && !e.shiftKey && e.key === "s") {
+        e.preventDefault();
+        const state = useAppStore.getState();
+        const tab = state.tabs.find((t) => t.id === state.activeTabId);
+        if (tab) {
+          invoke("write_file", { path: tab.path, content: tab.content })
+            .then(() => state.markDirty(tab.id, false))
+            .catch(console.error);
+        }
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  if (!config.workspace_path) return <WelcomeScreen />;
+
+  if (isZenMode) {
+    return (
+      <div className="flex flex-col h-screen bg-white overflow-hidden">
+        <div className="flex-1 overflow-hidden max-w-3xl mx-auto w-full">
+          <SplitView />
+        </div>
+        <div className="text-center text-xs text-gray-400 py-1 shrink-0">
+          Pressione F11 para sair do Zen Mode
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="flex flex-col h-screen bg-white text-gray-900 overflow-hidden">
-      {/* Toolbar placeholder */}
-      <div className="border-b border-gray-200 bg-gray-50 flex items-center px-3 py-1 text-sm text-gray-500 gap-2">
-        <span className="font-semibold text-gray-700">N-PAD</span>
-        <span className="text-gray-300">|</span>
-        <span>Toolbar — em breve</span>
-      </div>
-      {/* Main area */}
+      <Toolbar editor={null} />
       <div className="flex flex-1 overflow-hidden">
-        <div
-          className="border-r border-gray-200 bg-gray-50 text-sm text-gray-500 p-2 overflow-y-auto"
-          style={{ width: "var(--sidebar-width)" }}
-        >
-          Sidebar — em breve
-        </div>
-        <div className="flex-1 flex flex-col overflow-hidden">
-          {/* TabBar placeholder */}
-          <div className="border-b border-gray-200 bg-gray-50 h-9 flex items-center px-2 text-xs text-gray-400">
-            Abas — em breve
+        {isSidebarVisible && (
+          <div
+            className="shrink-0 overflow-hidden"
+            style={{ width: "var(--sidebar-width)" }}
+          >
+            <Sidebar />
           </div>
-          {/* Editor area */}
-          <div className="flex-1 flex items-center justify-center text-gray-400 text-sm">
-            Abra uma nota na sidebar
-          </div>
-        </div>
+        )}
+        <SplitView />
       </div>
-      {/* StatusBar placeholder */}
-      <div className="border-t border-gray-200 bg-gray-100 h-6 flex items-center px-3 text-xs text-gray-500">
-        Status bar — em breve
-      </div>
+      <StatusBar />
     </div>
   );
 }
