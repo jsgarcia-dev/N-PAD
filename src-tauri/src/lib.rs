@@ -2,7 +2,7 @@ mod commands;
 mod config;
 
 use commands::config_cmds::{get_config, set_workspace, set_theme};
-use commands::dialog_cmds::{pick_directory, save_file_dialog};
+use commands::dialog_cmds::{open_file_dialog, pick_directory, save_file_dialog};
 use commands::fs_cmds::{
     create_dir_cmd, create_file, delete_entry, list_dir, read_file, rename_entry, write_file,
 };
@@ -28,6 +28,7 @@ pub fn run() {
             rename_entry,
             pick_directory,
             save_file_dialog,
+            open_file_dialog,
             start_watcher,
             stop_watcher,
         ])

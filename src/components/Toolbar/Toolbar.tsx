@@ -88,6 +88,24 @@ export function Toolbar({ editor }: Props) {
   } = useAppStore();
   const activeTab = tabs.find((t) => t.id === activeTabId);
 
+  async function handleOpenFile() {
+    try {
+      const path = await invoke<string | null>("open_file_dialog");
+      if (!path) return;
+      const store = useAppStore.getState();
+      const existing = store.tabs.find((t) => t.path === path);
+      if (existing) {
+        store.setActiveTab(existing.id);
+        return;
+      }
+      const content = await invoke<string>("read_file", { path });
+      const title = path.split(/[\\/]/).pop() ?? path;
+      store.openTab({ id: crypto.randomUUID(), path, title, content });
+    } catch (err) {
+      console.error("Open file failed:", err);
+    }
+  }
+
   async function handleSave() {
     if (!activeTab) return;
     try {
@@ -133,6 +151,11 @@ export function Toolbar({ editor }: Props) {
         </span>
         <Sep />
         <DropdownMenu label="Arquivo">
+          <MenuItem
+            label="Abrir Arquivo"
+            shortcut="Ctrl+O"
+            onClick={handleOpenFile}
+          />
           <MenuItem label="Salvar" shortcut="Ctrl+S" onClick={handleSave} />
           <MenuItem
             label="Salvar Como"

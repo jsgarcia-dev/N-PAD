@@ -81,6 +81,19 @@ function App() {
         const aid = useAppStore.getState().activeTabId;
         if (aid) useAppStore.getState().closeTab(aid);
       }
+      // Ctrl+O: open file
+      if (e.ctrlKey && e.key === "o") {
+        e.preventDefault();
+        invoke<string | null>("open_file_dialog").then(async (path) => {
+          if (!path) return;
+          const state = useAppStore.getState();
+          const existing = state.tabs.find((t) => t.path === path);
+          if (existing) { state.setActiveTab(existing.id); return; }
+          const content = await invoke<string>("read_file", { path });
+          const title = path.split(/[\\/]/).pop() ?? path;
+          state.openTab({ id: crypto.randomUUID(), path, title, content });
+        }).catch(console.error);
+      }
       // Ctrl+S: save
       if (e.ctrlKey && !e.shiftKey && e.key === "s") {
         e.preventDefault();

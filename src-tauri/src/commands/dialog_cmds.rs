@@ -18,3 +18,13 @@ pub async fn save_file_dialog(app: AppHandle, default_name: String) -> Option<St
         .blocking_save_file()
         .map(|p| p.to_string())
 }
+
+#[tauri::command]
+pub async fn open_file_dialog(app: AppHandle) -> Option<String> {
+    app.dialog()
+        .file()
+        .add_filter("Texto", &["md", "txt"])
+        .add_filter("Todos os arquivos", &["*"])
+        .blocking_pick_file()
+        .map(|p| p.to_string())
+}
