@@ -1,0 +1,73 @@
+import { useEffect } from "react";
+import { useEditor, EditorContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Highlight from "@tiptap/extension-highlight";
+import Typography from "@tiptap/extension-typography";
+import Underline from "@tiptap/extension-underline";
+import Link from "@tiptap/extension-link";
+import Image from "@tiptap/extension-image";
+import { Table } from "@tiptap/extension-table";
+import { TableRow } from "@tiptap/extension-table-row";
+import { TableCell } from "@tiptap/extension-table-cell";
+import { TableHeader } from "@tiptap/extension-table-header";
+import TaskList from "@tiptap/extension-task-list";
+import TaskItem from "@tiptap/extension-task-item";
+import { useAppStore } from "../../store/useAppStore";
+import { useAutoSave } from "../../hooks/useAutoSave";
+import "./EditorPane.css";
+
+interface Props {
+  tabId: string;
+}
+
+export function EditorPane({ tabId }: Props) {
+  const { tabs, updateTabContent, setActiveTab } = useAppStore();
+  const tab = tabs.find((t) => t.id === tabId);
+
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      Highlight.configure({ multicolor: true }),
+      Typography,
+      Underline,
+      Link.configure({ openOnClick: false }),
+      Image,
+      Table.configure({ resizable: true }),
+      TableRow,
+      TableCell,
+      TableHeader,
+      TaskList,
+      TaskItem.configure({ nested: true }),
+    ],
+    content: tab?.content ?? "",
+    onUpdate: ({ editor }) => {
+      updateTabContent(tabId, editor.getHTML());
+    },
+    onFocus: () => setActiveTab(tabId),
+    editorProps: {
+      attributes: {
+        class: "focus:outline-none",
+      },
+    },
+  });
+
+  const content = tabs.find((t) => t.id === tabId)?.content ?? "";
+  useAutoSave(tabId, content);
+
+  // Sync external content changes (file watcher) to editor
+  useEffect(() => {
+    if (!editor || !tab || tab.isDirty) return;
+    const current = editor.getHTML();
+    if (current !== tab.content) {
+      editor.commands.setContent(tab.content, { emitUpdate: false });
+    }
+  }, [tab?.content, editor]);
+
+  if (!tab) return null;
+
+  return (
+    <div className="flex-1 overflow-y-auto h-full bg-white">
+      <EditorContent editor={editor} className="h-full" />
+    </div>
+  );
+}
