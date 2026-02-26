@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useEditorContext } from "./context/EditorContext";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { useTauriInit } from "./hooks/useTauriInit";
@@ -13,6 +14,7 @@ import "./index.css";
 
 function App() {
   useTauriInit();
+  const { getEditor } = useEditorContext();
   const {
     config,
     isSidebarVisible,
@@ -112,7 +114,7 @@ function App() {
 
   return (
     <div className="flex flex-col h-screen bg-white text-gray-900 overflow-hidden">
-      <Toolbar editor={null} />
+      <Toolbar editor={getEditor()} />
       <div className="flex flex-1 overflow-hidden">
         {isSidebarVisible && (
           <div

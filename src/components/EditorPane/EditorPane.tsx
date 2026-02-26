@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
+import { useEditorContext } from "../../context/EditorContext";
 import StarterKit from "@tiptap/starter-kit";
 import Highlight from "@tiptap/extension-highlight";
 import Typography from "@tiptap/extension-typography";
@@ -50,6 +51,13 @@ export function EditorPane({ tabId }: Props) {
       },
     },
   });
+
+  const { registerEditor } = useEditorContext();
+
+  useEffect(() => {
+    if (editor) registerEditor(editor);
+    return () => registerEditor(null);
+  }, [editor]);
 
   const content = tabs.find((t) => t.id === tabId)?.content ?? "";
   useAutoSave(tabId, content);
