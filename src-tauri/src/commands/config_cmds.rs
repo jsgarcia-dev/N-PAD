@@ -1,8 +1,8 @@
 use crate::config::{load_config, save_config, AppConfig};
 
 #[tauri::command]
-pub fn get_config() -> AppConfig {
-    load_config()
+pub fn get_config() -> Result<AppConfig, String> {
+    Ok(load_config())
 }
 
 #[tauri::command]

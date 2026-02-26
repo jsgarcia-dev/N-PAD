@@ -31,7 +31,10 @@ pub fn load_config() -> AppConfig {
         return AppConfig::default();
     }
     let content = fs::read_to_string(&path).unwrap_or_default();
-    serde_json::from_str(&content).unwrap_or_default()
+    serde_json::from_str(&content).unwrap_or_else(|e| {
+        eprintln!("npad: config parse error ({e}), using default");
+        AppConfig::default()
+    })
 }
 
 pub fn save_config(config: &AppConfig) -> Result<(), String> {
