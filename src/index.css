@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+:root {
+  --sidebar-width: 240px;
+  --toolbar-height: 40px;
+  --tabbar-height: 36px;
+  --statusbar-height: 24px;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
