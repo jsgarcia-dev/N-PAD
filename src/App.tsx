@@ -3,6 +3,7 @@ import { useEditorContext } from "./context/EditorContext";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { useTauriInit } from "./hooks/useTauriInit";
+import { useSessionPersistence } from "./hooks/useSessionPersistence";
 import { useFileTree } from "./hooks/useFileTree";
 import { useAppStore } from "./store/useAppStore";
 import { WelcomeScreen } from "./components/WelcomeScreen";
@@ -14,6 +15,7 @@ import "./index.css";
 
 function App() {
   useTauriInit();
+  useSessionPersistence();
   const { getEditor } = useEditorContext();
   const {
     config,

@@ -6,6 +6,7 @@ use commands::dialog_cmds::{open_file_dialog, pick_directory, save_file_dialog};
 use commands::fs_cmds::{
     create_dir_cmd, create_file, delete_entry, list_dir, read_file, rename_entry, write_file,
 };
+use commands::session_cmds::{load_session, save_session};
 use commands::watcher_cmds::{start_watcher, stop_watcher, WatcherState};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -29,6 +30,8 @@ pub fn run() {
             pick_directory,
             save_file_dialog,
             open_file_dialog,
+            save_session,
+            load_session,
             start_watcher,
             stop_watcher,
         ])
