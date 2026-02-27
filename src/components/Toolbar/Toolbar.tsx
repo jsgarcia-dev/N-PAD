@@ -3,6 +3,18 @@ import { Editor } from "@tiptap/react";
 import { useAppStore } from "../../store/useAppStore";
 import { ColorPickerDropdown } from "./ColorPickerDropdown";
 import { CalcPopup } from "./CalcPopup";
+import { TableDropdown } from "./TableDropdown";
+
+const FONT_FAMILIES = [
+  { label: "Padrão", value: "" },
+  { label: "Arial", value: "Arial, sans-serif" },
+  { label: "Georgia", value: "Georgia, serif" },
+  { label: "Verdana", value: "Verdana, sans-serif" },
+  { label: "Courier New", value: "'Courier New', monospace" },
+  { label: "Times New Roman", value: "'Times New Roman', serif" },
+];
+
+const FONT_SIZES = ["10px", "11px", "12px", "14px", "16px", "18px", "20px", "24px", "28px", "32px", "36px", "48px"];
 
 interface Props {
   editor: Editor | null;
@@ -211,6 +223,53 @@ export function Toolbar({ editor }: Props) {
           <option value="3">Título 3</option>
         </select>
 
+        {/* Font family selector */}
+        <select
+          className="text-xs border border-gray-200 rounded px-1.5 py-1 bg-white text-gray-700 cursor-pointer"
+          disabled={noEditor}
+          title="Fonte"
+          value={e?.getAttributes("textStyle").fontFamily ?? ""}
+          onChange={(ev) => {
+            if (!editor) return;
+            const v = ev.target.value;
+            if (v === "") {
+              editor.chain().focus().unsetFontFamily().run();
+            } else {
+              editor.chain().focus().setFontFamily(v).run();
+            }
+          }}
+        >
+          {FONT_FAMILIES.map((f) => (
+            <option key={f.value} value={f.value}>
+              {f.label}
+            </option>
+          ))}
+        </select>
+
+        {/* Font size selector */}
+        <select
+          className="text-xs border border-gray-200 rounded px-1.5 py-1 bg-white text-gray-700 cursor-pointer w-16"
+          disabled={noEditor}
+          title="Tamanho"
+          value={e?.getAttributes("textStyle").fontSize ?? ""}
+          onChange={(ev) => {
+            if (!editor) return;
+            const v = ev.target.value;
+            if (v === "") {
+              editor.chain().focus().unsetFontSize().run();
+            } else {
+              editor.chain().focus().setFontSize(v).run();
+            }
+          }}
+        >
+          <option value="">--</option>
+          {FONT_SIZES.map((s) => (
+            <option key={s} value={s}>
+              {s.replace("px", "")}
+            </option>
+          ))}
+        </select>
+
         <Sep />
 
         <Btn
@@ -275,19 +334,7 @@ export function Toolbar({ editor }: Props) {
 
         <Sep />
 
-        <Btn
-          onClick={() =>
-            e
-              ?.chain()
-              .focus()
-              .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
-              .run()
-          }
-          title="Inserir tabela"
-          disabled={noEditor}
-        >
-          ⊞
-        </Btn>
+        <TableDropdown editor={editor} />
         <Btn
           onClick={() => e?.chain().focus().setHorizontalRule().run()}
           title="Linha horizontal"

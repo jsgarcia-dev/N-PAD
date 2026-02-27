@@ -1,0 +1,73 @@
+import { Editor } from "@tiptap/react";
+
+interface Props {
+  editor: Editor | null;
+}
+
+export function TableDropdown({ editor }: Props) {
+  const e = editor;
+  const inTable = e?.isActive("table") ?? false;
+
+  return (
+    <div className="relative group">
+      <button
+        disabled={!e}
+        className="px-2 py-1 text-sm rounded transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-200"
+        title="Tabela"
+      >
+        ⊞
+      </button>
+      <div className="hidden group-hover:block absolute top-full left-0 bg-white border border-gray-200 rounded shadow-lg py-1 z-50 min-w-[180px]">
+        <button
+          onClick={() =>
+            e
+              ?.chain()
+              .focus()
+              .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+              .run()
+          }
+          className="w-full text-left px-3 py-1.5 hover:bg-gray-100 text-sm"
+        >
+          Inserir tabela
+        </button>
+        <div className="h-px bg-gray-200 my-1" />
+        <button
+          disabled={!inTable}
+          onClick={() => e?.chain().focus().addRowAfter().run()}
+          className="w-full text-left px-3 py-1.5 hover:bg-gray-100 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Adicionar linha abaixo
+        </button>
+        <button
+          disabled={!inTable}
+          onClick={() => e?.chain().focus().deleteRow().run()}
+          className="w-full text-left px-3 py-1.5 hover:bg-gray-100 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Remover linha
+        </button>
+        <button
+          disabled={!inTable}
+          onClick={() => e?.chain().focus().addColumnAfter().run()}
+          className="w-full text-left px-3 py-1.5 hover:bg-gray-100 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Adicionar coluna à direita
+        </button>
+        <button
+          disabled={!inTable}
+          onClick={() => e?.chain().focus().deleteColumn().run()}
+          className="w-full text-left px-3 py-1.5 hover:bg-gray-100 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Remover coluna
+        </button>
+        <div className="h-px bg-gray-200 my-1" />
+        <button
+          disabled={!inTable}
+          onClick={() => e?.chain().focus().deleteTable().run()}
+          className="w-full text-left px-3 py-1.5 hover:bg-gray-100 text-sm text-red-600 disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Remover tabela
+        </button>
+      </div>
+    </div>
+  );
+}

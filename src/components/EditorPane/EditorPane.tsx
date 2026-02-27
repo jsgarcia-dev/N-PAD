@@ -13,6 +13,9 @@ import { TableCell } from "@tiptap/extension-table-cell";
 import { TableHeader } from "@tiptap/extension-table-header";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
+import TextStyle from "@tiptap/extension-text-style";
+import FontFamily from "@tiptap/extension-font-family";
+import { FontSizeExtension } from "../../editor/extensions/FontSizeExtension";
 import { useAppStore } from "../../store/useAppStore";
 import { useAutoSave } from "../../hooks/useAutoSave";
 import "./EditorPane.css";
@@ -39,6 +42,9 @@ export function EditorPane({ tabId }: Props) {
       TableHeader,
       TaskList,
       TaskItem.configure({ nested: true }),
+      TextStyle,
+      FontFamily,
+      FontSizeExtension,
     ],
     content: tab?.content ?? "",
     onUpdate: ({ editor }) => {
