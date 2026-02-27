@@ -23,6 +23,16 @@ export function SearchBar({ editor }: Props) {
     editor?.commands.setSearchTerm(query);
   }, [query, editor]);
 
+  // Subscribe to editor updates to refresh match counter when document changes
+  useEffect(() => {
+    if (!editor) return;
+    const handleUpdate = () => forceUpdate((n) => n + 1);
+    editor.on("update", handleUpdate);
+    return () => {
+      editor.off("update", handleUpdate);
+    };
+  }, [editor]);
+
   function handleClose() {
     editor?.commands.setSearchTerm("");
     closeSearch();

@@ -221,6 +221,8 @@ export const SearchAndReplaceExtension = Extension.create<
           for (let i = results.length - 1; i >= 0; i--) {
             const r = results[i];
             if (storage.replaceTerm) {
+              // Note: Replacement text is inserted as plain text without marks (bold, italic, etc.)
+              // are not preserved. This is a known limitation of the current implementation.
               tr.replaceWith(r.from, r.to, editor.schema.text(storage.replaceTerm));
             } else {
               tr.delete(r.from, r.to);

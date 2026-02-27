@@ -109,7 +109,8 @@ function App() {
       // Ctrl+P: export PDF
       if (e.ctrlKey && e.key === "p") {
         e.preventDefault();
-        window.print();
+        const activeTabId = useAppStore.getState().activeTabId;
+        if (activeTabId) window.print();  // only print when a tab is open
       }
       // Ctrl+S: save
       if (e.ctrlKey && !e.shiftKey && e.key === "s") {
@@ -131,11 +132,11 @@ function App() {
 
   if (isZenMode) {
     return (
-      <div className="flex flex-col h-screen bg-white overflow-hidden">
+      <div className="flex flex-col h-screen bg-white dark:bg-[#1e1e1e] overflow-hidden">
         <div className="flex-1 overflow-hidden max-w-3xl mx-auto w-full">
           <SplitView />
         </div>
-        <div className="no-print text-center text-xs text-gray-400 py-1 shrink-0">
+        <div className="no-print text-center text-xs text-gray-400 dark:text-gray-500 py-1 shrink-0">
           Pressione F11 para sair do Zen Mode
         </div>
       </div>
@@ -143,7 +144,7 @@ function App() {
   }
 
   return (
-    <div className="flex flex-col h-screen bg-white text-gray-900 overflow-hidden">
+    <div className="flex flex-col h-screen bg-white dark:bg-[#1e1e1e] text-gray-900 dark:text-gray-100 overflow-hidden">
       <Toolbar editor={getEditor()} />
       <div className="flex flex-1 overflow-hidden">
         {isSidebarVisible && (
