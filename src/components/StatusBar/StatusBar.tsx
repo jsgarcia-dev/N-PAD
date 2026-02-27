@@ -24,6 +24,7 @@ export function StatusBar() {
       .replace(/\s+/g, " ")
       .trim();
     const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+    const readingTime = Math.max(1, Math.ceil(words / 200));
     const chars = text.length;
     // Count block-level tags as line breaks
     const lines = (
@@ -31,7 +32,7 @@ export function StatusBar() {
     ).length || 1;
     const values = extractMoneyValues(text);
     const total = sumMoneyValues(values);
-    return { words, chars, lines, total, count: values.length };
+    return { words, readingTime, chars, lines, total, count: values.length };
   }, [activeTab?.content]);
 
   if (!stats) {
@@ -42,7 +43,7 @@ export function StatusBar() {
 
   return (
     <div className="h-6 bg-gray-100 border-t border-gray-200 flex items-center px-3 gap-4 text-xs text-gray-500 select-none shrink-0">
-      <span>{stats.words} palavras</span>
+      <span>{stats.words} palavras · ~{stats.readingTime} min</span>
       <span>{stats.chars} chars</span>
       <span>{stats.lines} linhas</span>
       {stats.count > 0 && (
