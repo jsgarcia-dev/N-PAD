@@ -228,7 +228,7 @@ export function Toolbar({ editor }: Props) {
           className="text-xs border border-gray-200 rounded px-1.5 py-1 bg-white text-gray-700 cursor-pointer"
           disabled={noEditor}
           title="Fonte"
-          value={e?.getAttributes("textStyle").fontFamily ?? ""}
+          value={e?.getAttributes("textStyle")?.fontFamily ?? ""}
           onChange={(ev) => {
             if (!editor) return;
             const v = ev.target.value;
@@ -251,7 +251,7 @@ export function Toolbar({ editor }: Props) {
           className="text-xs border border-gray-200 rounded px-1.5 py-1 bg-white text-gray-700 cursor-pointer w-16"
           disabled={noEditor}
           title="Tamanho"
-          value={e?.getAttributes("textStyle").fontSize ?? ""}
+          value={e?.getAttributes("textStyle")?.fontSize ?? ""}
           onChange={(ev) => {
             if (!editor) return;
             const v = ev.target.value;
