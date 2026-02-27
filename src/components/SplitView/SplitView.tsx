@@ -11,7 +11,9 @@ export function SplitView() {
 
   return (
     <div className="flex flex-col flex-1 overflow-hidden">
-      <TabBar />
+      <div className="no-print">
+        <TabBar />
+      </div>
       <div className="flex flex-1 overflow-hidden">
         {/* Primary editor pane */}
         <div

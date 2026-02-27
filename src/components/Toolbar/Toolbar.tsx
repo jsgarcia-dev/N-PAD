@@ -155,7 +155,7 @@ export function Toolbar({ editor }: Props) {
   const noEditor = !e;
 
   return (
-    <div className="flex flex-col border-b border-gray-200 bg-gray-50 shrink-0">
+    <div className="no-print flex flex-col border-b border-gray-200 bg-gray-50 shrink-0">
       {/* Menu bar */}
       <div className="flex items-center gap-1 px-3 py-1 border-b border-gray-100 text-sm">
         <span className="font-bold text-gray-700 mr-2 text-base select-none">
@@ -173,6 +173,11 @@ export function Toolbar({ editor }: Props) {
             label="Salvar Como"
             shortcut="Ctrl+Shift+S"
             onClick={handleSaveAs}
+          />
+          <MenuItem
+            label="Exportar PDF"
+            shortcut="Ctrl+P"
+            onClick={() => window.print()}
           />
         </DropdownMenu>
         <DropdownMenu label="Exibir">

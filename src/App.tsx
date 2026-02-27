@@ -96,6 +96,11 @@ function App() {
           state.openTab({ id: crypto.randomUUID(), path, title, content });
         }).catch(console.error);
       }
+      // Ctrl+P: export PDF
+      if (e.ctrlKey && e.key === "p") {
+        e.preventDefault();
+        window.print();
+      }
       // Ctrl+S: save
       if (e.ctrlKey && !e.shiftKey && e.key === "s") {
         e.preventDefault();
@@ -120,7 +125,7 @@ function App() {
         <div className="flex-1 overflow-hidden max-w-3xl mx-auto w-full">
           <SplitView />
         </div>
-        <div className="text-center text-xs text-gray-400 py-1 shrink-0">
+        <div className="no-print text-center text-xs text-gray-400 py-1 shrink-0">
           Pressione F11 para sair do Zen Mode
         </div>
       </div>
@@ -133,7 +138,7 @@ function App() {
       <div className="flex flex-1 overflow-hidden">
         {isSidebarVisible && (
           <div
-            className="shrink-0 overflow-hidden"
+            className="no-print shrink-0 overflow-hidden"
             style={{ width: "var(--sidebar-width)" }}
           >
             <Sidebar />
