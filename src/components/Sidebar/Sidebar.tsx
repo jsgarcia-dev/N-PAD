@@ -3,9 +3,11 @@ import { invoke } from "@tauri-apps/api/core";
 import { useAppStore } from "../../store/useAppStore";
 import { useFileTree } from "../../hooks/useFileTree";
 import { FileTreeNode } from "./FileTreeNode";
+import { GlobalSearch } from "./GlobalSearch";
 
 export function Sidebar() {
-  const { fileTree, config } = useAppStore();
+  const { fileTree, config, isGlobalSearchOpen, toggleGlobalSearch } =
+    useAppStore();
   const { refresh } = useFileTree();
   const [newItemName, setNewItemName] = useState("");
   const [isCreating, setIsCreating] = useState<"file" | "folder" | null>(null);
@@ -45,28 +47,39 @@ export function Sidebar() {
       {/* Header */}
       <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200 shrink-0">
         <span className="font-semibold text-xs text-gray-500 uppercase tracking-wider">
-          Notas
+          {isGlobalSearchOpen ? "Buscar" : "Notas"}
         </span>
         <div className="flex gap-1">
           <button
-            className="text-gray-400 hover:text-blue-600 text-base leading-none px-1 rounded hover:bg-gray-200"
-            onClick={() => setIsCreating("file")}
-            title="Nova nota"
+            className={`text-xs px-1 rounded hover:bg-gray-200 ${isGlobalSearchOpen ? "text-blue-600" : "text-gray-400 hover:text-blue-600"}`}
+            onClick={toggleGlobalSearch}
+            title="Buscar em todos os arquivos (Ctrl+Shift+F)"
           >
-            +
+            🔍
           </button>
-          <button
-            className="text-gray-400 hover:text-blue-600 text-xs px-1 rounded hover:bg-gray-200"
-            onClick={() => setIsCreating("folder")}
-            title="Nova pasta"
-          >
-            📁+
-          </button>
+          {!isGlobalSearchOpen && (
+            <>
+              <button
+                className="text-gray-400 hover:text-blue-600 text-base leading-none px-1 rounded hover:bg-gray-200"
+                onClick={() => setIsCreating("file")}
+                title="Nova nota"
+              >
+                +
+              </button>
+              <button
+                className="text-gray-400 hover:text-blue-600 text-xs px-1 rounded hover:bg-gray-200"
+                onClick={() => setIsCreating("folder")}
+                title="Nova pasta"
+              >
+                📁+
+              </button>
+            </>
+          )}
         </div>
       </div>
 
-      {/* New item input */}
-      {isCreating && (
+      {/* New item input (only when not in global search mode) */}
+      {!isGlobalSearchOpen && isCreating && (
         <div className="px-2 py-1.5 border-b border-gray-200 shrink-0">
           <input
             className="w-full text-xs border border-blue-400 rounded px-2 py-1 outline-none bg-white"
@@ -85,24 +98,28 @@ export function Sidebar() {
         </div>
       )}
 
-      {/* File tree */}
-      <div className="flex-1 overflow-y-auto py-1">
-        {fileTree.length === 0 ? (
-          <div className="px-3 py-4 text-xs text-gray-400 text-center">
-            Nenhuma nota encontrada.
-            <br />
-            Clique em + para criar.
-          </div>
-        ) : (
-          fileTree.map((entry) => (
-            <FileTreeNode
-              key={entry.path}
-              entry={entry}
-              onRefresh={refresh}
-            />
-          ))
-        )}
-      </div>
+      {/* Global search or file tree */}
+      {isGlobalSearchOpen ? (
+        <GlobalSearch />
+      ) : (
+        <div className="flex-1 overflow-y-auto py-1">
+          {fileTree.length === 0 ? (
+            <div className="px-3 py-4 text-xs text-gray-400 text-center">
+              Nenhuma nota encontrada.
+              <br />
+              Clique em + para criar.
+            </div>
+          ) : (
+            fileTree.map((entry) => (
+              <FileTreeNode
+                key={entry.path}
+                entry={entry}
+                onRefresh={refresh}
+              />
+            ))
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -97,9 +97,14 @@ function App() {
         }).catch(console.error);
       }
       // Ctrl+F: find & replace
-      if (e.ctrlKey && e.key === "f") {
+      if (e.ctrlKey && !e.shiftKey && e.key === "f") {
         e.preventDefault();
         useAppStore.getState().toggleSearch();
+      }
+      // Ctrl+Shift+F: global search in all files
+      if (e.ctrlKey && e.shiftKey && e.key === "F") {
+        e.preventDefault();
+        useAppStore.getState().toggleGlobalSearch();
       }
       // Ctrl+P: export PDF
       if (e.ctrlKey && e.key === "p") {

@@ -6,6 +6,7 @@ use commands::dialog_cmds::{open_file_dialog, pick_directory, save_file_dialog};
 use commands::fs_cmds::{
     create_dir_cmd, create_file, delete_entry, list_dir, read_file, rename_entry, write_file,
 };
+use commands::search_cmds::search_in_files;
 use commands::session_cmds::{load_session, save_session};
 use commands::watcher_cmds::{start_watcher, stop_watcher, WatcherState};
 
@@ -34,6 +35,7 @@ pub fn run() {
             load_session,
             start_watcher,
             stop_watcher,
+            search_in_files,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

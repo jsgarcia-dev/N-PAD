@@ -22,3 +22,10 @@ export interface MoneyMatch {
   value: number;
   raw: string;
 }
+
+export interface SearchMatch {
+  path: string;
+  file_name: string;
+  line_number: number;
+  line_content: string;
+}

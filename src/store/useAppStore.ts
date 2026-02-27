@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { Tab, FileEntry, AppConfig } from "../types";
+import { Tab, FileEntry, AppConfig, SearchMatch } from "../types";
 
 interface AppStore {
   // Config
@@ -34,6 +34,13 @@ interface AppStore {
   toggleZenMode: () => void;
   toggleSearch: () => void;
   closeSearch: () => void;
+
+  // Global search
+  isGlobalSearchOpen: boolean;
+  globalSearchResults: SearchMatch[];
+  globalSearchQuery: string;
+  toggleGlobalSearch: () => void;
+  setGlobalSearchResults: (results: SearchMatch[], query: string) => void;
 }
 
 export const useAppStore = create<AppStore>((set, _get) => ({
@@ -111,4 +118,12 @@ export const useAppStore = create<AppStore>((set, _get) => ({
   toggleZenMode: () => set((s) => ({ isZenMode: !s.isZenMode })),
   toggleSearch: () => set((s) => ({ isSearchOpen: !s.isSearchOpen })),
   closeSearch: () => set({ isSearchOpen: false }),
+
+  isGlobalSearchOpen: false,
+  globalSearchResults: [],
+  globalSearchQuery: "",
+  toggleGlobalSearch: () =>
+    set((s) => ({ isGlobalSearchOpen: !s.isGlobalSearchOpen })),
+  setGlobalSearchResults: (results, query) =>
+    set({ globalSearchResults: results, globalSearchQuery: query }),
 }));
