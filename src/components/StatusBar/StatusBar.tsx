@@ -37,18 +37,18 @@ export function StatusBar() {
 
   if (!stats) {
     return (
-      <div className="no-print h-6 bg-gray-100 border-t border-gray-200 shrink-0" />
+      <div className="no-print h-6 bg-gray-100 dark:bg-[#252525] border-t border-gray-200 dark:border-gray-700 shrink-0" />
     );
   }
 
   return (
-    <div className="no-print h-6 bg-gray-100 border-t border-gray-200 flex items-center px-3 gap-4 text-xs text-gray-500 select-none shrink-0">
+    <div className="no-print h-6 bg-gray-100 dark:bg-[#252525] border-t border-gray-200 dark:border-gray-700 flex items-center px-3 gap-4 text-xs text-gray-500 dark:text-gray-400 select-none shrink-0">
       <span>{stats.words} palavras · ~{stats.readingTime} min</span>
       <span>{stats.chars} chars</span>
       <span>{stats.lines} linhas</span>
       {stats.count > 0 && (
         <>
-          <span className="text-gray-300">|</span>
+          <span className="text-gray-300 dark:text-gray-600">|</span>
           <span className="text-green-600 font-medium">
             Σ {formatBRL(stats.total)}
           </span>

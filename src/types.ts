@@ -15,7 +15,7 @@ export interface FileEntry {
 
 export interface AppConfig {
   workspace_path: string | null;
-  theme: string;
+  theme: "light" | "dark";
 }
 
 export interface MoneyMatch {

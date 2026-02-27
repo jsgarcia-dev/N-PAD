@@ -43,15 +43,15 @@ export function Sidebar() {
   }
 
   return (
-    <div className="flex flex-col h-full bg-gray-50 select-none overflow-hidden">
+    <div className="flex flex-col h-full bg-gray-50 dark:bg-[#252525] select-none overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200 shrink-0">
-        <span className="font-semibold text-xs text-gray-500 uppercase tracking-wider">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200 dark:border-gray-700 shrink-0">
+        <span className="font-semibold text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">
           {isGlobalSearchOpen ? "Buscar" : "Notas"}
         </span>
         <div className="flex gap-1">
           <button
-            className={`text-xs px-1 rounded hover:bg-gray-200 ${isGlobalSearchOpen ? "text-blue-600" : "text-gray-400 hover:text-blue-600"}`}
+            className={`text-xs px-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700 ${isGlobalSearchOpen ? "text-blue-600" : "text-gray-400 hover:text-blue-600"}`}
             onClick={toggleGlobalSearch}
             title="Buscar em todos os arquivos (Ctrl+Shift+F)"
           >
@@ -60,14 +60,14 @@ export function Sidebar() {
           {!isGlobalSearchOpen && (
             <>
               <button
-                className="text-gray-400 hover:text-blue-600 text-base leading-none px-1 rounded hover:bg-gray-200"
+                className="text-gray-400 hover:text-blue-600 text-base leading-none px-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700"
                 onClick={() => setIsCreating("file")}
                 title="Nova nota"
               >
                 +
               </button>
               <button
-                className="text-gray-400 hover:text-blue-600 text-xs px-1 rounded hover:bg-gray-200"
+                className="text-gray-400 hover:text-blue-600 text-xs px-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700"
                 onClick={() => setIsCreating("folder")}
                 title="Nova pasta"
               >
@@ -80,9 +80,9 @@ export function Sidebar() {
 
       {/* New item input (only when not in global search mode) */}
       {!isGlobalSearchOpen && isCreating && (
-        <div className="px-2 py-1.5 border-b border-gray-200 shrink-0">
+        <div className="px-2 py-1.5 border-b border-gray-200 dark:border-gray-700 shrink-0">
           <input
-            className="w-full text-xs border border-blue-400 rounded px-2 py-1 outline-none bg-white"
+            className="w-full text-xs border border-blue-400 rounded px-2 py-1 outline-none bg-white dark:bg-[#2d2d2d] dark:text-gray-300"
             placeholder={isCreating === "file" ? "nome-nota.md" : "nome-pasta"}
             value={newItemName}
             onChange={(e) => setNewItemName(e.target.value)}
@@ -104,7 +104,7 @@ export function Sidebar() {
       ) : (
         <div className="flex-1 overflow-y-auto py-1">
           {fileTree.length === 0 ? (
-            <div className="px-3 py-4 text-xs text-gray-400 text-center">
+            <div className="px-3 py-4 text-xs text-gray-400 dark:text-gray-500 text-center">
               Nenhuma nota encontrada.
               <br />
               Clique em + para criar.

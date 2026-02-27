@@ -19,16 +19,16 @@ export function SplitView() {
         <div
           className={[
             "flex flex-col overflow-hidden",
-            hasSplitTab ? "w-1/2 border-r border-gray-200" : "flex-1",
+            hasSplitTab ? "w-1/2 border-r border-gray-200 dark:border-gray-700" : "flex-1",
           ].join(" ")}
         >
           {hasActiveTab ? (
             <EditorPane tabId={activeTabId} />
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-gray-400 gap-3">
+            <div className="flex-1 flex flex-col items-center justify-center text-gray-400 dark:text-gray-500 gap-3">
               <span className="text-4xl">📝</span>
               <p className="text-sm">Abra uma nota na sidebar</p>
-              <p className="text-xs text-gray-300">
+              <p className="text-xs text-gray-300 dark:text-gray-600">
                 ou crie uma nova com o botão +
               </p>
             </div>

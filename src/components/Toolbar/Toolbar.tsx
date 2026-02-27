@@ -21,7 +21,7 @@ interface Props {
 }
 
 function Sep() {
-  return <div className="w-px h-5 bg-gray-300 mx-0.5 shrink-0" />;
+  return <div className="w-px h-5 bg-gray-300 dark:bg-gray-600 mx-0.5 shrink-0" />;
 }
 
 interface BtnProps {
@@ -42,8 +42,8 @@ function Btn({ onClick, active, title, disabled, children }: BtnProps) {
         "px-2 py-1 text-sm rounded transition-colors shrink-0",
         "disabled:opacity-40 disabled:cursor-not-allowed",
         active
-          ? "bg-gray-300 text-gray-900 font-semibold"
-          : "text-gray-700 hover:bg-gray-200",
+          ? "bg-gray-300 dark:bg-gray-600 text-gray-900 dark:text-gray-100 font-semibold"
+          : "text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700",
       ].join(" ")}
     >
       {children}
@@ -61,11 +61,11 @@ function MenuItem({ label, shortcut, onClick }: MenuItemProps) {
   return (
     <button
       onClick={onClick}
-      className="w-full flex justify-between items-center px-3 py-1.5 hover:bg-gray-100 text-left text-sm gap-6"
+      className="w-full flex justify-between items-center px-3 py-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 text-left text-sm gap-6 text-gray-700 dark:text-gray-300"
     >
       <span>{label}</span>
       {shortcut && (
-        <span className="text-xs text-gray-400 shrink-0">{shortcut}</span>
+        <span className="text-xs text-gray-400 dark:text-gray-500 shrink-0">{shortcut}</span>
       )}
     </button>
   );
@@ -79,10 +79,10 @@ interface DropdownMenuProps {
 function DropdownMenu({ label, children }: DropdownMenuProps) {
   return (
     <div className="relative group">
-      <button className="px-2 py-0.5 text-sm rounded hover:bg-gray-200 text-gray-700">
+      <button className="px-2 py-0.5 text-sm rounded hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300">
         {label}
       </button>
-      <div className="hidden group-hover:block absolute top-full left-0 bg-white border border-gray-200 rounded shadow-lg py-1 z-50 min-w-[180px]">
+      <div className="hidden group-hover:block absolute top-full left-0 bg-white dark:bg-[#252525] border border-gray-200 dark:border-gray-700 rounded shadow-lg py-1 z-50 min-w-[180px]">
         {children}
       </div>
     </div>
@@ -97,6 +97,8 @@ export function Toolbar({ editor }: Props) {
     toggleSplitView,
     toggleSidebar,
     toggleZenMode,
+    config,
+    toggleTheme,
   } = useAppStore();
   const activeTab = tabs.find((t) => t.id === activeTabId);
 
@@ -155,10 +157,10 @@ export function Toolbar({ editor }: Props) {
   const noEditor = !e;
 
   return (
-    <div className="no-print flex flex-col border-b border-gray-200 bg-gray-50 shrink-0">
+    <div className="no-print flex flex-col border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#252525] shrink-0">
       {/* Menu bar */}
-      <div className="flex items-center gap-1 px-3 py-1 border-b border-gray-100 text-sm">
-        <span className="font-bold text-gray-700 mr-2 text-base select-none">
+      <div className="flex items-center gap-1 px-3 py-1 border-b border-gray-100 dark:border-gray-700 text-sm">
+        <span className="font-bold text-gray-700 dark:text-gray-300 mr-2 text-base select-none">
           N-PAD
         </span>
         <Sep />
@@ -193,13 +195,21 @@ export function Toolbar({ editor }: Props) {
           />
           <MenuItem label="Zen Mode" shortcut="F11" onClick={toggleZenMode} />
         </DropdownMenu>
+        <div className="flex-1" />
+        <button
+          onClick={toggleTheme}
+          title="Alternar modo escuro"
+          className="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300"
+        >
+          {config.theme === "dark" ? "☀" : "🌙"}
+        </button>
       </div>
 
       {/* Formatting bar */}
       <div className="flex items-center gap-0.5 px-2 py-1 flex-wrap">
         {/* Heading selector */}
         <select
-          className="text-xs border border-gray-200 rounded px-1.5 py-1 mr-1 bg-white text-gray-700 cursor-pointer"
+          className="text-xs border border-gray-200 dark:border-gray-600 rounded px-1.5 py-1 mr-1 bg-white dark:bg-[#2d2d2d] text-gray-700 dark:text-gray-300 cursor-pointer"
           disabled={noEditor}
           onChange={(e) => {
             if (!editor) return;
@@ -230,7 +240,7 @@ export function Toolbar({ editor }: Props) {
 
         {/* Font family selector */}
         <select
-          className="text-xs border border-gray-200 rounded px-1.5 py-1 bg-white text-gray-700 cursor-pointer"
+          className="text-xs border border-gray-200 dark:border-gray-600 rounded px-1.5 py-1 bg-white dark:bg-[#2d2d2d] text-gray-700 dark:text-gray-300 cursor-pointer"
           disabled={noEditor}
           title="Fonte"
           value={e?.getAttributes("textStyle")?.fontFamily ?? ""}
@@ -253,7 +263,7 @@ export function Toolbar({ editor }: Props) {
 
         {/* Font size selector */}
         <select
-          className="text-xs border border-gray-200 rounded px-1.5 py-1 bg-white text-gray-700 cursor-pointer w-16"
+          className="text-xs border border-gray-200 dark:border-gray-600 rounded px-1.5 py-1 bg-white dark:bg-[#2d2d2d] text-gray-700 dark:text-gray-300 cursor-pointer w-16"
           disabled={noEditor}
           title="Tamanho"
           value={e?.getAttributes("textStyle")?.fontSize ?? ""}

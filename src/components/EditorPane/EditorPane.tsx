@@ -83,7 +83,7 @@ export function EditorPane({ tabId }: Props) {
   if (!tab) return null;
 
   return (
-    <div className="flex-1 overflow-y-auto h-full bg-white relative">
+    <div className="flex-1 overflow-y-auto h-full bg-white dark:bg-[#1e1e1e] relative">
       {isSearchOpen && <SearchBar editor={editor} />}
       <EditorContent editor={editor} className="h-full" />
     </div>

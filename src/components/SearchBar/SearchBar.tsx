@@ -45,7 +45,7 @@ export function SearchBar({ editor }: Props) {
 
   return (
     <div
-      className="absolute top-0 right-0 z-50 bg-white border border-gray-200 shadow-lg rounded-bl-lg p-2 flex flex-col gap-1 min-w-64"
+      className="absolute top-0 right-0 z-50 bg-white dark:bg-[#252525] border border-gray-200 dark:border-gray-700 shadow-lg rounded-bl-lg p-2 flex flex-col gap-1 min-w-64"
       onKeyDown={handleKeyDown}
     >
       <div className="flex items-center gap-1">
@@ -54,29 +54,29 @@ export function SearchBar({ editor }: Props) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar..."
-          className="flex-1 text-sm border border-gray-200 rounded px-2 py-1 outline-none focus:border-blue-400"
+          className="flex-1 text-sm border border-gray-200 dark:border-gray-600 rounded px-2 py-1 outline-none focus:border-blue-400 bg-white dark:bg-[#2d2d2d] text-gray-900 dark:text-gray-100"
         />
-        <span className="text-xs text-gray-400 min-w-12 text-center">
+        <span className="text-xs text-gray-400 dark:text-gray-500 min-w-12 text-center">
           {resultCount > 0 ? `${resultIndex + 1}/${resultCount}` : query ? "0/0" : ""}
         </span>
         <button
           onClick={() => { editor?.commands.previousSearchResult(); forceUpdate((n) => n + 1); }}
-          className="p-1 hover:bg-gray-100 rounded text-gray-600"
+          className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded text-gray-600 dark:text-gray-300"
           title="Anterior (Shift+Enter)"
         >&#8593;</button>
         <button
           onClick={() => { editor?.commands.nextSearchResult(); forceUpdate((n) => n + 1); }}
-          className="p-1 hover:bg-gray-100 rounded text-gray-600"
+          className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded text-gray-600 dark:text-gray-300"
           title="Próximo (Enter)"
         >&#8595;</button>
         <button
           onClick={() => setShowReplace(!showReplace)}
-          className="p-1 hover:bg-gray-100 rounded text-gray-600 text-sm"
+          className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded text-gray-600 dark:text-gray-300 text-sm"
           title="Substituir"
         >&#177;</button>
         <button
           onClick={handleClose}
-          className="p-1 hover:bg-gray-100 rounded text-gray-600"
+          className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded text-gray-600 dark:text-gray-300"
           title="Fechar (Esc)"
         >&#x2715;</button>
       </div>
@@ -86,7 +86,7 @@ export function SearchBar({ editor }: Props) {
             value={replace}
             onChange={(e) => setReplace(e.target.value)}
             placeholder="Substituir..."
-            className="flex-1 text-sm border border-gray-200 rounded px-2 py-1 outline-none focus:border-blue-400"
+            className="flex-1 text-sm border border-gray-200 dark:border-gray-600 rounded px-2 py-1 outline-none focus:border-blue-400 bg-white dark:bg-[#2d2d2d] text-gray-900 dark:text-gray-100"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 editor?.commands.setReplaceTerm(replace);

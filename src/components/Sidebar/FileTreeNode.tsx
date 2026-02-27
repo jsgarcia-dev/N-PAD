@@ -77,18 +77,18 @@ export function FileTreeNode({ entry, depth = 0, onRefresh }: Props) {
   return (
     <div>
       <div
-        className="flex items-center gap-1 py-0.5 pr-1 rounded hover:bg-gray-200 cursor-pointer group text-sm select-none"
+        className="flex items-center gap-1 py-0.5 pr-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700 cursor-pointer group text-sm select-none"
         style={{ paddingLeft }}
         onClick={handleClick}
       >
-        <span className="text-xs text-gray-400 w-3 shrink-0 text-center">
+        <span className="text-xs text-gray-400 dark:text-gray-500 w-3 shrink-0 text-center">
           {entry.is_dir ? (isOpen ? "▾" : "▸") : ""}
         </span>
         <span className="shrink-0">{entry.is_dir ? "📁" : "📄"}</span>
 
         {isRenaming ? (
           <input
-            className="text-xs border border-blue-400 rounded px-1 flex-1 outline-none bg-white"
+            className="text-xs border border-blue-400 rounded px-1 flex-1 outline-none bg-white dark:bg-[#2d2d2d] dark:text-gray-300"
             value={renameValue}
             onChange={(e) => setRenameValue(e.target.value)}
             onBlur={handleRename}
@@ -103,13 +103,13 @@ export function FileTreeNode({ entry, depth = 0, onRefresh }: Props) {
             onClick={(e) => e.stopPropagation()}
           />
         ) : (
-          <span className="flex-1 truncate text-gray-800">{entry.name}</span>
+          <span className="flex-1 truncate text-gray-800 dark:text-gray-200">{entry.name}</span>
         )}
 
         {!isRenaming && (
           <div className="hidden group-hover:flex items-center gap-0.5 shrink-0">
             <button
-              className="hover:text-blue-600 text-gray-400 text-xs px-0.5 rounded hover:bg-gray-300"
+              className="hover:text-blue-600 text-gray-400 text-xs px-0.5 rounded hover:bg-gray-300 dark:hover:bg-gray-600"
               onClick={(e) => {
                 e.stopPropagation();
                 setIsRenaming(true);
@@ -119,7 +119,7 @@ export function FileTreeNode({ entry, depth = 0, onRefresh }: Props) {
               ✏️
             </button>
             <button
-              className="hover:text-red-500 text-gray-400 text-xs px-0.5 rounded hover:bg-gray-300"
+              className="hover:text-red-500 text-gray-400 text-xs px-0.5 rounded hover:bg-gray-300 dark:hover:bg-gray-600"
               onClick={(e) => {
                 e.stopPropagation();
                 handleDelete();

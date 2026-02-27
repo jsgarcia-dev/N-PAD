@@ -80,19 +80,19 @@ export function GlobalSearch() {
           value={query}
           onChange={(e) => handleSearch(e.target.value)}
           placeholder="Buscar em todos os arquivos..."
-          className="w-full text-sm border border-gray-200 rounded px-2 py-1 outline-none focus:border-blue-400"
+          className="w-full text-sm border border-gray-200 dark:border-gray-600 rounded px-2 py-1 outline-none focus:border-blue-400 bg-white dark:bg-[#2d2d2d] text-gray-900 dark:text-gray-100"
           autoFocus
         />
       </div>
       <div className="flex-1 overflow-y-auto text-sm">
         {loading && (
-          <div className="px-3 py-2 text-gray-400 text-xs">Buscando...</div>
+          <div className="px-3 py-2 text-gray-400 dark:text-gray-500 text-xs">Buscando...</div>
         )}
         {error && (
           <div className="px-3 py-2 text-red-500 text-xs">{error}</div>
         )}
         {!loading && !error && query && globalSearchResults.length === 0 && (
-          <div className="px-3 py-2 text-gray-400 text-xs">
+          <div className="px-3 py-2 text-gray-400 dark:text-gray-500 text-xs">
             Nenhum resultado encontrado.
           </div>
         )}
@@ -100,7 +100,7 @@ export function GlobalSearch() {
           Object.entries(grouped).map(([filePath, matches]) => (
             <div key={filePath}>
               <div
-                className="px-3 py-1 text-xs font-medium text-gray-500 bg-gray-50 truncate"
+                className="px-3 py-1 text-xs font-medium text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-[#2d2d2d] truncate"
                 title={filePath}
               >
                 {matches[0].file_name}
@@ -109,12 +109,12 @@ export function GlobalSearch() {
                 <div
                   key={i}
                   onClick={() => handleOpenFile(match.path)}
-                  className="px-4 py-1 hover:bg-blue-50 cursor-pointer"
+                  className="px-4 py-1 hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer"
                 >
-                  <span className="text-xs text-gray-400 mr-2">
+                  <span className="text-xs text-gray-400 dark:text-gray-500 mr-2">
                     {match.line_number}
                   </span>
-                  <span className="text-gray-700 text-xs">
+                  <span className="text-gray-700 dark:text-gray-300 text-xs">
                     {match.line_content}
                   </span>
                 </div>
