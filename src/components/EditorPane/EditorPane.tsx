@@ -16,6 +16,8 @@ import TaskItem from "@tiptap/extension-task-item";
 import { TextStyle } from "@tiptap/extension-text-style";
 import { FontFamily } from "@tiptap/extension-font-family";
 import { FontSizeExtension } from "../../editor/extensions/FontSizeExtension";
+import { SearchAndReplaceExtension } from "../../editor/extensions/SearchAndReplaceExtension";
+import { SearchBar } from "../SearchBar/SearchBar";
 import { useAppStore } from "../../store/useAppStore";
 import { useAutoSave } from "../../hooks/useAutoSave";
 import "./EditorPane.css";
@@ -25,7 +27,7 @@ interface Props {
 }
 
 export function EditorPane({ tabId }: Props) {
-  const { tabs, updateTabContent, setActiveTab } = useAppStore();
+  const { tabs, updateTabContent, setActiveTab, isSearchOpen } = useAppStore();
   const tab = tabs.find((t) => t.id === tabId);
 
   const editor = useEditor({
@@ -45,6 +47,7 @@ export function EditorPane({ tabId }: Props) {
       TextStyle,
       FontFamily,
       FontSizeExtension,
+      SearchAndReplaceExtension.configure({ disableRegex: true }),
     ],
     content: tab?.content ?? "",
     onUpdate: ({ editor }) => {
@@ -80,7 +83,8 @@ export function EditorPane({ tabId }: Props) {
   if (!tab) return null;
 
   return (
-    <div className="flex-1 overflow-y-auto h-full bg-white">
+    <div className="flex-1 overflow-y-auto h-full bg-white relative">
+      {isSearchOpen && <SearchBar editor={editor} />}
       <EditorContent editor={editor} className="h-full" />
     </div>
   );

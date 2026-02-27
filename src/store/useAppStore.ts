@@ -29,8 +29,11 @@ interface AppStore {
   // UI state
   isSidebarVisible: boolean;
   isZenMode: boolean;
+  isSearchOpen: boolean;
   toggleSidebar: () => void;
   toggleZenMode: () => void;
+  toggleSearch: () => void;
+  closeSearch: () => void;
 }
 
 export const useAppStore = create<AppStore>((set, _get) => ({
@@ -103,6 +106,9 @@ export const useAppStore = create<AppStore>((set, _get) => ({
 
   isSidebarVisible: true,
   isZenMode: false,
+  isSearchOpen: false,
   toggleSidebar: () => set((s) => ({ isSidebarVisible: !s.isSidebarVisible })),
   toggleZenMode: () => set((s) => ({ isZenMode: !s.isZenMode })),
+  toggleSearch: () => set((s) => ({ isSearchOpen: !s.isSearchOpen })),
+  closeSearch: () => set({ isSearchOpen: false }),
 }));

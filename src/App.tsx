@@ -96,6 +96,11 @@ function App() {
           state.openTab({ id: crypto.randomUUID(), path, title, content });
         }).catch(console.error);
       }
+      // Ctrl+F: find & replace
+      if (e.ctrlKey && e.key === "f") {
+        e.preventDefault();
+        useAppStore.getState().toggleSearch();
+      }
       // Ctrl+P: export PDF
       if (e.ctrlKey && e.key === "p") {
         e.preventDefault();
