@@ -57,6 +57,26 @@ describe("tabs", () => {
     expect(tab.path).toBe("/new/path/new.md");
     expect(tab.title).toBe("new.md");
   });
+
+  it("reorderTabs moves a tab from earlier to later index", () => {
+    const { openTab, reorderTabs } = useAppStore.getState();
+    openTab({ id: "1", path: "/a.md", title: "a.md", content: "" });
+    openTab({ id: "2", path: "/b.md", title: "b.md", content: "" });
+    openTab({ id: "3", path: "/c.md", title: "c.md", content: "" });
+    reorderTabs(0, 2);
+    const ids = useAppStore.getState().tabs.map((t) => t.id);
+    expect(ids).toEqual(["2", "3", "1"]);
+  });
+
+  it("reorderTabs moves a tab from later to earlier index", () => {
+    const { openTab, reorderTabs } = useAppStore.getState();
+    openTab({ id: "1", path: "/a.md", title: "a.md", content: "" });
+    openTab({ id: "2", path: "/b.md", title: "b.md", content: "" });
+    openTab({ id: "3", path: "/c.md", title: "c.md", content: "" });
+    reorderTabs(2, 0);
+    const ids = useAppStore.getState().tabs.map((t) => t.id);
+    expect(ids).toEqual(["3", "1", "2"]);
+  });
 });
 
 describe("UI state", () => {

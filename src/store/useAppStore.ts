@@ -25,6 +25,7 @@ interface AppStore {
   markDirty: (id: string, dirty: boolean) => void;
   updateTabContent: (id: string, content: string) => void;
   updateTabPath: (id: string, newPath: string) => void;
+  reorderTabs: (fromIndex: number, toIndex: number) => void;
 
   // UI state
   isSidebarVisible: boolean;
@@ -110,6 +111,14 @@ export const useAppStore = create<AppStore>((set, _get) => ({
           : t
       ),
     })),
+
+  reorderTabs: (from, to) =>
+    set((s) => {
+      const tabs = [...s.tabs];
+      const [moved] = tabs.splice(from, 1);
+      tabs.splice(to, 0, moved);
+      return { tabs };
+    }),
 
   isSidebarVisible: true,
   isZenMode: false,
