@@ -1,46 +1,54 @@
 <svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#0f172a"/>
-      <stop offset="1" stop-color="#1e1b4b"/>
-    </linearGradient>
-    <filter id="paperShadow" x="-20%" y="-15%" width="140%" height="135%">
-      <feDropShadow dx="0" dy="12" stdDeviation="28" flood-color="#000000" flood-opacity="0.55"/>
-    </filter>
-    <clipPath id="paperClip">
-      <rect x="148" y="132" width="728" height="760" rx="44"/>
+    <clipPath id="iconClip">
+      <rect width="1024" height="1024" rx="224"/>
     </clipPath>
+    <linearGradient id="headerGrad" x1="0" y1="0" x2="1024" y2="260" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
   </defs>
 
-  <!-- App icon background -->
-  <rect width="1024" height="1024" rx="224" fill="url(#bgGrad)"/>
+  <g clip-path="url(#iconClip)">
 
-  <!-- Paper base with drop shadow -->
-  <rect x="148" y="132" width="728" height="760" rx="44" fill="#f8fafc" filter="url(#paperShadow)"/>
+    <!-- Paper background -->
+    <rect width="1024" height="1024" fill="#FAFCFF"/>
 
-  <!-- Left binding spine (indigo/violet) clipped to paper shape -->
-  <rect x="148" y="132" width="120" height="760" fill="#6366f1" clip-path="url(#paperClip)"/>
+    <!-- Blue header band -->
+    <rect width="1024" height="264" fill="url(#headerGrad)"/>
 
-  <!-- Binder rings on the spine -->
-  <circle cx="208" cy="300" r="26" fill="#4338ca" stroke="#f8fafc" stroke-width="10"/>
-  <circle cx="208" cy="512" r="26" fill="#4338ca" stroke="#f8fafc" stroke-width="10"/>
-  <circle cx="208" cy="724" r="26" fill="#4338ca" stroke="#f8fafc" stroke-width="10"/>
+    <!-- Header: two white title lines -->
+    <rect x="96" y="96" width="480" height="36" rx="18" fill="rgba(255,255,255,0.35)"/>
+    <rect x="96" y="150" width="320" height="22" rx="11" fill="rgba(255,255,255,0.2)"/>
 
-  <!-- Title highlight bar -->
-  <rect x="316" y="196" width="512" height="52" rx="14" fill="#e0e7ff"/>
+    <!-- Left margin red line (classic notepad detail) -->
+    <rect x="188" y="264" width="6" height="760" fill="#FCA5A5"/>
 
-  <!-- Cursor / blinking line accent on title -->
-  <rect x="740" y="208" width="10" height="28" rx="5" fill="#6366f1" opacity="0.7"/>
+    <!-- Ruled lines — only left half visible (pencil covers right) -->
+    <rect x="215" y="332" width="620" height="14" rx="7" fill="#BFDBFE"/>
+    <rect x="215" y="402" width="580" height="14" rx="7" fill="#BFDBFE"/>
+    <rect x="215" y="472" width="600" height="14" rx="7" fill="#BFDBFE"/>
+    <rect x="215" y="542" width="540" height="14" rx="7" fill="#BFDBFE"/>
+    <rect x="215" y="612" width="560" height="14" rx="7" fill="#BFDBFE"/>
+    <rect x="215" y="682" width="500" height="14" rx="7" fill="#BFDBFE"/>
+    <rect x="215" y="752" width="440" height="14" rx="7" fill="#BFDBFE"/>
+    <rect x="215" y="822" width="460" height="14" rx="7" fill="#BFDBFE"/>
+    <rect x="215" y="892" width="400" height="14" rx="7" fill="#BFDBFE"/>
 
-  <!-- Text lines — varying widths for natural look -->
-  <rect x="316" y="316" width="496" height="22" rx="11" fill="#e2e8f0"/>
-  <rect x="316" y="366" width="452" height="22" rx="11" fill="#e2e8f0"/>
-  <rect x="316" y="416" width="472" height="22" rx="11" fill="#e2e8f0"/>
-  <rect x="316" y="466" width="412" height="22" rx="11" fill="#e2e8f0"/>
-  <rect x="316" y="516" width="488" height="22" rx="11" fill="#e2e8f0"/>
-  <rect x="316" y="566" width="432" height="22" rx="11" fill="#e2e8f0"/>
-  <rect x="316" y="616" width="460" height="22" rx="11" fill="#e2e8f0"/>
-  <rect x="316" y="666" width="396" height="22" rx="11" fill="#e2e8f0"/>
-  <rect x="316" y="716" width="444" height="22" rx="11" fill="#e2e8f0"/>
-  <rect x="316" y="766" width="380" height="22" rx="11" fill="#e2e8f0"/>
+    <!-- ── Pencil at 45° (tip points lower-right) ── -->
+    <!-- Rotating around the pencil's center point (620, 620) -->
+    <g transform="rotate(45 620 620)">
+      <!-- Eraser cap (far-left = upper-left after rotation) -->
+      <rect x="340" y="594" width="56" height="52" rx="10" fill="#FDA4AF"/>
+      <!-- Metal ferrule -->
+      <rect x="396" y="594" width="32" height="52" fill="#94A3B8"/>
+      <!-- Yellow wood body -->
+      <rect x="428" y="594" width="310" height="52" fill="#FCD34D"/>
+      <!-- Tip wood shaving (triangle pointing right = lower-right after rotation) -->
+      <polygon points="738,594 738,646 810,620" fill="#B45309"/>
+      <!-- Graphite lead tip -->
+      <polygon points="810,609 810,631 846,620" fill="#1E293B"/>
+    </g>
+
+  </g>
 </svg>
