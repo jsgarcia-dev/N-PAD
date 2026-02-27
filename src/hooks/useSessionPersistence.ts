@@ -31,7 +31,7 @@ function persist() {
 export function useSessionPersistence() {
   const tabs = useAppStore((s) => s.tabs);
   const activeTabId = useAppStore((s) => s.activeTabId);
-  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // Debounced save on any tab change
   useEffect(() => {
