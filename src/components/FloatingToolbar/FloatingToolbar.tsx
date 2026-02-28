@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
-import { BubbleMenu, Editor } from "@tiptap/react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
+import { Editor } from "@tiptap/react";
 import { ColorPickerDropdown } from "../Toolbar/ColorPickerDropdown";
 import { CalcPopup } from "../Toolbar/CalcPopup";
 import { TableDropdown } from "../Toolbar/TableDropdown";
@@ -30,7 +31,7 @@ interface BtnProps {
 function Btn({ onClick, active, title, disabled, children }: BtnProps) {
   return (
     <button
-      onClick={onClick}
+      onMouseDown={(ev) => { ev.preventDefault(); onClick(); }}
       title={title}
       disabled={disabled}
       className={[
@@ -51,38 +52,67 @@ interface Props {
 }
 
 export function FloatingToolbar({ editor }: Props) {
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const [hidden, setHidden] = useState(false);
+  const toolbarRef = useRef<HTMLDivElement>(null);
 
-  // Reset hidden when selection changes (new selection = show bar again)
-  useEffect(() => {
-    if (!editor) return;
-    const handleSelectionUpdate = () => setHidden(false);
-    editor.on("selectionUpdate", handleSelectionUpdate);
-    return () => { editor.off("selectionUpdate", handleSelectionUpdate); };
+  const updatePosition = useCallback(() => {
+    if (!editor || editor.state.selection.empty) {
+      setPos(null);
+      return;
+    }
+    const { from, to } = editor.state.selection;
+    const start = editor.view.coordsAtPos(from);
+    const end = editor.view.coordsAtPos(to);
+    const midX = (start.left + end.left) / 2;
+    const top = start.top + window.scrollY - 48; // 48px above selection
+    const left = midX + window.scrollX;
+    setPos({ top, left });
+    setHidden(false);
   }, [editor]);
 
-  if (!editor) return null;
+  useEffect(() => {
+    if (!editor) return;
+
+    const handleSelectionUpdate = () => updatePosition();
+    const handleBlur = () => setPos(null);
+
+    editor.on("selectionUpdate", handleSelectionUpdate);
+    editor.on("blur", handleBlur);
+
+    return () => {
+      editor.off("selectionUpdate", handleSelectionUpdate);
+      editor.off("blur", handleBlur);
+    };
+  }, [editor, updatePosition]);
+
+  if (!editor || !pos || hidden) return null;
 
   const e = editor;
 
-  return (
-    <BubbleMenu
-      editor={editor}
-      shouldShow={({ editor: ed }) => !ed.state.selection.empty && !hidden}
-      tippyOptions={{ duration: 100, placement: "top" }}
+  const toolbar = (
+    <div
+      ref={toolbarRef}
+      style={{
+        position: "fixed",
+        top: pos.top,
+        left: pos.left,
+        transform: "translateX(-50%)",
+        zIndex: 9999,
+      }}
+      onMouseDown={(ev) => ev.preventDefault()}
+      onKeyDown={(ev) => {
+        if (ev.key === "Escape") {
+          ev.stopPropagation();
+          setHidden(true);
+        }
+      }}
     >
-      <div
-        className="flex items-center gap-0.5 px-2 py-1 bg-white dark:bg-[#252525] border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg flex-wrap"
-        onKeyDown={(ev) => {
-          if (ev.key === "Escape") {
-            ev.stopPropagation();
-            setHidden(true);
-          }
-        }}
-      >
+      <div className="flex items-center gap-0.5 px-2 py-1 bg-white dark:bg-[#252525] border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg flex-wrap">
         {/* Heading */}
         <select
           className="text-xs border border-gray-200 dark:border-gray-600 rounded px-1.5 py-1 mr-1 bg-white dark:bg-[#2d2d2d] text-gray-700 dark:text-gray-300 cursor-pointer"
+          onMouseDown={(ev) => ev.stopPropagation()}
           onChange={(ev) => {
             const v = ev.target.value;
             if (v === "p") e.chain().focus().setParagraph().run();
@@ -105,6 +135,7 @@ export function FloatingToolbar({ editor }: Props) {
         <select
           className="text-xs border border-gray-200 dark:border-gray-600 rounded px-1.5 py-1 bg-white dark:bg-[#2d2d2d] text-gray-700 dark:text-gray-300 cursor-pointer"
           title="Fonte"
+          onMouseDown={(ev) => ev.stopPropagation()}
           value={e.getAttributes("textStyle")?.fontFamily ?? ""}
           onChange={(ev) => {
             const v = ev.target.value;
@@ -121,6 +152,7 @@ export function FloatingToolbar({ editor }: Props) {
         <select
           className="text-xs border border-gray-200 dark:border-gray-600 rounded px-1.5 py-1 bg-white dark:bg-[#2d2d2d] text-gray-700 dark:text-gray-300 cursor-pointer w-16"
           title="Tamanho"
+          onMouseDown={(ev) => ev.stopPropagation()}
           value={e.getAttributes("textStyle")?.fontSize ?? ""}
           onChange={(ev) => {
             const v = ev.target.value;
@@ -165,6 +197,8 @@ export function FloatingToolbar({ editor }: Props) {
         <ColorPickerDropdown editor={editor} />
         <CalcPopup editor={editor} />
       </div>
-    </BubbleMenu>
+    </div>
   );
+
+  return createPortal(toolbar, document.body);
 }

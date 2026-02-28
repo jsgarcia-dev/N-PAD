@@ -1917,6 +1917,7 @@ dependencies = [
  "tauri-plugin-fs",
  "tauri-plugin-shell",
  "tempfile",
+ "walkdir",
 ]
 
 [[package]]

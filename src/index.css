@@ -1,10 +1,29 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --sidebar-width: 240px;
   --toolbar-height: 40px;
   --tabbar-height: 36px;
   --statusbar-height: 24px;
+
+  --color-bg-app: #ffffff;
+  --color-bg-surface: #f9fafb;
+  --color-bg-hover: #f3f4f6;
+  --color-bg-active: #e5e7eb;
+  --color-text-primary: #111827;
+  --color-text-secondary: #6b7280;
+  --color-border: #e5e7eb;
+}
+.dark {
+  --color-bg-app: #1e1e1e;
+  --color-bg-surface: #252525;
+  --color-bg-hover: #2d2d2d;
+  --color-bg-active: #3a3a3a;
+  --color-text-primary: #f0f0f0;
+  --color-text-secondary: #9ca3af;
+  --color-border: #374151;
 }
 
 * { box-sizing: border-box; }

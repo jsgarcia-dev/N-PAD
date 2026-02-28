@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { useEditorContext } from "./context/EditorContext";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { useTauriInit } from "./hooks/useTauriInit";
@@ -7,7 +6,6 @@ import { useSessionPersistence } from "./hooks/useSessionPersistence";
 import { useFileTree } from "./hooks/useFileTree";
 import { useAppStore } from "./store/useAppStore";
 import { WelcomeScreen } from "./components/WelcomeScreen";
-import { Toolbar } from "./components/Toolbar/Toolbar";
 import { Sidebar } from "./components/Sidebar/Sidebar";
 import { SplitView } from "./components/SplitView/SplitView";
 import { StatusBar } from "./components/StatusBar/StatusBar";
@@ -16,7 +14,6 @@ import "./index.css";
 function App() {
   useTauriInit();
   useSessionPersistence();
-  const { getEditor } = useEditorContext();
   const {
     config,
     isSidebarVisible,
@@ -169,7 +166,6 @@ function App() {
 
   return (
     <div className="flex flex-col h-screen bg-white dark:bg-[#1e1e1e] text-gray-900 dark:text-gray-100 overflow-hidden">
-      <Toolbar editor={getEditor()} />
       <div className="flex flex-1 overflow-hidden">
         {isSidebarVisible && (
           <div

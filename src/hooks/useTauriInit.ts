@@ -61,6 +61,7 @@ export function useTauriInit() {
     invoke<AppConfig>("get_config")
       .then((config) => {
         setConfig(config);
+        document.documentElement.classList.toggle("dark", config.theme === "dark");
         // Only restore session if a workspace is already configured
         if (config.workspace_path) {
           restoreSession().catch((err) =>

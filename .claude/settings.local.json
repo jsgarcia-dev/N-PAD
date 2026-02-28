@@ -7,7 +7,14 @@
       "Bash(export:*)",
       "Bash(npm run:*)",
       "Bash(git init:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(npm uninstall:*)",
+      "Bash(cargo check:*)",
+      "Bash(git:*)",
+      "Bash(cargo test:*)",
+      "Bash(npx vitest:*)",
+      "Bash(npm install:*)",
+      "Bash(npx tsc:*)"
     ]
   }
 }
