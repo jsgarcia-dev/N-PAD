@@ -18,6 +18,7 @@ import { FontFamily } from "@tiptap/extension-font-family";
 import { FontSizeExtension } from "../../editor/extensions/FontSizeExtension";
 import { SearchAndReplaceExtension } from "../../editor/extensions/SearchAndReplaceExtension";
 import { SearchBar } from "../SearchBar/SearchBar";
+import { FloatingToolbar } from "../FloatingToolbar/FloatingToolbar";
 import { useAppStore } from "../../store/useAppStore";
 import { useAutoSave } from "../../hooks/useAutoSave";
 import "./EditorPane.css";
@@ -85,6 +86,7 @@ export function EditorPane({ tabId }: Props) {
   return (
     <div className="flex-1 overflow-y-auto h-full bg-white dark:bg-[#1e1e1e] relative">
       {isSearchOpen && <SearchBar editor={editor} />}
+      <FloatingToolbar editor={editor} />
       <EditorContent editor={editor} className="h-full" />
     </div>
   );
