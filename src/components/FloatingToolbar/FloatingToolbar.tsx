@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Editor } from "@tiptap/react";
 import { ColorPickerDropdown } from "../Toolbar/ColorPickerDropdown";
@@ -54,7 +54,6 @@ interface Props {
 export function FloatingToolbar({ editor }: Props) {
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const [hidden, setHidden] = useState(false);
-  const toolbarRef = useRef<HTMLDivElement>(null);
 
   const updatePosition = useCallback(() => {
     if (!editor || editor.state.selection.empty) {
@@ -92,7 +91,6 @@ export function FloatingToolbar({ editor }: Props) {
 
   const toolbar = (
     <div
-      ref={toolbarRef}
       style={{
         position: "fixed",
         top: pos.top,
