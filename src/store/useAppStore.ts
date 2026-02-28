@@ -52,7 +52,19 @@ interface AppStore {
 }
 
 export const useAppStore = create<AppStore>((set, get) => ({
-  config: { workspace_path: null, theme: "light" },
+  config: {
+    workspace_path: null,
+    theme: "light",
+    editor_padding: 24,
+    editor_max_width: 0,
+    line_spacing: "normal",
+    editor_font_family: "",
+    editor_font_size: 16,
+    spell_check: true,
+    auto_save: true,
+    auto_save_interval: 30,
+    reading_wpm: 200,
+  },
   setConfig: (config) => set({ config }),
   setWorkspacePath: (path) =>
     set((s) => ({ config: { ...s.config, workspace_path: path } })),
