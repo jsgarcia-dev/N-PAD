@@ -112,16 +112,40 @@ function App() {
         const activeTabId = useAppStore.getState().activeTabId;
         if (activeTabId) window.print();  // only print when a tab is open
       }
-      // Ctrl+S: save
+      // Helper to open Save As dialog and persist
+      async function saveAs(tabId: string, defaultName: string) {
+        const path = await invoke<string | null>("save_file_dialog", { defaultName });
+        if (!path) return;
+        const finalPath = path.endsWith(".md") ? path : `${path}.md`;
+        const current = useAppStore.getState().tabs.find((t) => t.id === tabId);
+        if (!current) return;
+        await invoke("write_file", { path: finalPath, content: current.content });
+        useAppStore.getState().updateTabPath(tabId, finalPath);
+        useAppStore.getState().markDirty(tabId, false);
+      }
+
+      // Ctrl+S: save (opens Save As for untitled tabs with empty path)
       if (e.ctrlKey && !e.shiftKey && e.key === "s") {
         e.preventDefault();
         const state = useAppStore.getState();
         const tab = state.tabs.find((t) => t.id === state.activeTabId);
-        if (tab) {
+        if (!tab) return;
+        if (!tab.path) {
+          saveAs(tab.id, tab.title).catch(console.error);
+        } else {
           invoke("write_file", { path: tab.path, content: tab.content })
             .then(() => state.markDirty(tab.id, false))
             .catch(console.error);
         }
+      }
+
+      // Ctrl+Shift+S: save as
+      if (e.ctrlKey && e.shiftKey && e.key === "S") {
+        e.preventDefault();
+        const state = useAppStore.getState();
+        const tab = state.tabs.find((t) => t.id === state.activeTabId);
+        if (!tab) return;
+        saveAs(tab.id, tab.title).catch(console.error);
       }
     }
     window.addEventListener("keydown", onKeyDown);

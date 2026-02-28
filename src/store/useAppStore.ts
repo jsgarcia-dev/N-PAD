@@ -28,6 +28,7 @@ interface AppStore {
   updateTabContent: (id: string, content: string) => void;
   updateTabPath: (id: string, newPath: string) => void;
   reorderTabs: (fromIndex: number, toIndex: number) => void;
+  openBlankTab: () => void;
 
   // UI state
   isSidebarVisible: boolean;
@@ -128,6 +129,19 @@ export const useAppStore = create<AppStore>((set, get) => ({
       const [moved] = tabs.splice(from, 1);
       tabs.splice(to, 0, moved);
       return { tabs };
+    }),
+
+  openBlankTab: () =>
+    set((s) => {
+      const id = crypto.randomUUID();
+      const newTab: Tab = {
+        id,
+        path: "",
+        title: "Sem título",
+        content: "",
+        isDirty: false,
+      };
+      return { tabs: [...s.tabs, newTab], activeTabId: id };
     }),
 
   isSidebarVisible: true,

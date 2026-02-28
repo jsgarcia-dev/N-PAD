@@ -77,6 +77,25 @@ describe("tabs", () => {
     const ids = useAppStore.getState().tabs.map((t) => t.id);
     expect(ids).toEqual(["3", "1", "2"]);
   });
+
+  it("openBlankTab creates a new untitled tab with empty path", () => {
+    const { openBlankTab } = useAppStore.getState();
+    openBlankTab();
+    const { tabs, activeTabId } = useAppStore.getState();
+    const blank = tabs.find((t) => t.id === activeTabId);
+    expect(blank).toBeDefined();
+    expect(blank!.path).toBe("");
+    expect(blank!.title).toBe("Sem título");
+    expect(blank!.isDirty).toBe(false);
+  });
+
+  it("openBlankTab allows multiple blank tabs", () => {
+    const { openBlankTab } = useAppStore.getState();
+    openBlankTab();
+    openBlankTab();
+    const blanks = useAppStore.getState().tabs.filter((t) => t.path === "");
+    expect(blanks.length).toBe(2);
+  });
 });
 
 describe("UI state", () => {
