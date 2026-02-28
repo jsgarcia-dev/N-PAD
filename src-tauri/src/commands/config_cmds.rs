@@ -18,3 +18,8 @@ pub fn set_theme(theme: String) -> Result<(), String> {
     config.theme = theme;
     save_config(&config)
 }
+
+#[tauri::command]
+pub fn set_config(config: AppConfig) -> Result<(), String> {
+    save_config(&config)
+}

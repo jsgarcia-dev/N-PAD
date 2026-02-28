@@ -1,7 +1,7 @@
 mod commands;
 mod config;
 
-use commands::config_cmds::{get_config, set_workspace, set_theme};
+use commands::config_cmds::{get_config, set_config, set_workspace, set_theme};
 use commands::dialog_cmds::{open_file_dialog, pick_directory, save_file_dialog};
 use commands::fs_cmds::{
     create_dir_cmd, create_file, delete_entry, list_dir, read_file, rename_entry, write_file,
@@ -19,6 +19,7 @@ pub fn run() {
         .manage(WatcherState(std::sync::Mutex::new(None)))
         .invoke_handler(tauri::generate_handler![
             get_config,
+            set_config,
             set_workspace,
             set_theme,
             list_dir,
