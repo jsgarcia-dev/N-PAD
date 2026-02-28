@@ -111,4 +111,21 @@ describe("UI state", () => {
     expect(useAppStore.getState().isSplitView).toBe(false);
     expect(useAppStore.getState().splitTabId).toBeNull();
   });
+
+  it("toggleSettings flips isSettingsOpen", () => {
+    const store = useAppStore.getState();
+    expect(store.isSettingsOpen).toBe(false);
+    store.toggleSettings();
+    expect(useAppStore.getState().isSettingsOpen).toBe(true);
+    store.toggleSettings();
+    expect(useAppStore.getState().isSettingsOpen).toBe(false);
+  });
+
+  it("updateConfig merges partial config", () => {
+    const store = useAppStore.getState();
+    store.updateConfig({ editor_padding: 40, line_spacing: "relaxed" });
+    const updated = useAppStore.getState().config;
+    expect(updated.editor_padding).toBe(40);
+    expect(updated.line_spacing).toBe("relaxed");
+  });
 });

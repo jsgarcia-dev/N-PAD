@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
 import { Tab, FileEntry, AppConfig, SearchMatch } from "../types";
+import { applyCssVars } from "../utils/cssVars";
 
 interface AppStore {
   // Config
@@ -8,6 +9,9 @@ interface AppStore {
   setConfig: (config: AppConfig) => void;
   setWorkspacePath: (path: string) => void;
   toggleTheme: () => void;
+  updateConfig: (partial: Partial<AppConfig>) => void;
+  isSettingsOpen: boolean;
+  toggleSettings: () => void;
 
   // File tree
   fileTree: FileEntry[];
@@ -60,6 +64,19 @@ export const useAppStore = create<AppStore>((set, get) => ({
     document.documentElement.classList.toggle("dark", next === "dark");
     invoke("set_theme", { theme: next }).catch(console.error);
   },
+
+  updateConfig: (partial) => {
+    const next = { ...get().config, ...partial };
+    if (partial.theme !== undefined) {
+      document.documentElement.classList.toggle("dark", partial.theme === "dark");
+    }
+    applyCssVars(next);
+    invoke("set_config", { config: next }).catch(console.error);
+    set({ config: next });
+  },
+
+  isSettingsOpen: false,
+  toggleSettings: () => set((s) => ({ isSettingsOpen: !s.isSettingsOpen })),
 
   fileTree: [],
   setFileTree: (fileTree) => set({ fileTree }),
