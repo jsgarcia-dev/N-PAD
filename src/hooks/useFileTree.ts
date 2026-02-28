@@ -12,7 +12,7 @@ export function useFileTree() {
       const entries = await invoke<FileEntry[]>("list_dir", {
         path: config.workspace_path,
       });
-      setFileTree(entries);
+      setFileTree(entries.filter((e) => !e.name.endsWith(".bak")));
     } catch (err) {
       console.error("Failed to list workspace:", err);
     }
