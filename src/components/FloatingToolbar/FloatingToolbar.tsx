@@ -64,8 +64,8 @@ export function FloatingToolbar({ editor }: Props) {
     const start = editor.view.coordsAtPos(from);
     const end = editor.view.coordsAtPos(to);
     const midX = (start.left + end.left) / 2;
-    const top = start.top + window.scrollY - 48; // 48px above selection
-    const left = midX + window.scrollX;
+    const top = start.top - 48; // 48px above selection (coordsAtPos returns viewport coords, use with position:fixed)
+    const left = midX;
     setPos({ top, left });
     setHidden(false);
   }, [editor]);
@@ -85,6 +85,19 @@ export function FloatingToolbar({ editor }: Props) {
     };
   }, [editor, updatePosition]);
 
+  // Window-level Escape listener: hides toolbar while it is visible
+  useEffect(() => {
+    if (!pos || hidden) return;
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") {
+        ev.stopPropagation();
+        setHidden(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, { capture: true });
+    return () => window.removeEventListener("keydown", onKeyDown, { capture: true });
+  }, [pos, hidden]);
+
   if (!editor || !pos || hidden) return null;
 
   const e = editor;
@@ -99,12 +112,6 @@ export function FloatingToolbar({ editor }: Props) {
         zIndex: 9999,
       }}
       onMouseDown={(ev) => ev.preventDefault()}
-      onKeyDown={(ev) => {
-        if (ev.key === "Escape") {
-          ev.stopPropagation();
-          setHidden(true);
-        }
-      }}
     >
       <div className="flex items-center gap-0.5 px-2 py-1 bg-white dark:bg-[#252525] border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg flex-wrap">
         {/* Heading */}
