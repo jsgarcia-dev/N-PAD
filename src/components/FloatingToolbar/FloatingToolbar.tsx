@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Editor } from "@tiptap/react";
 import { ColorPickerDropdown } from "../Toolbar/ColorPickerDropdown";
@@ -52,42 +52,41 @@ interface Props {
 }
 
 export function FloatingToolbar({ editor }: Props) {
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const [visible, setVisible] = useState(false);
   const [hidden, setHidden] = useState(false);
-
-  const updatePosition = useCallback(() => {
-    if (!editor || editor.state.selection.empty) {
-      setPos(null);
-      return;
-    }
-    const { from, to } = editor.state.selection;
-    const start = editor.view.coordsAtPos(from);
-    const end = editor.view.coordsAtPos(to);
-    const midX = (start.left + end.left) / 2;
-    const top = start.top - 48; // 48px above selection (coordsAtPos returns viewport coords, use with position:fixed)
-    const left = midX;
-    setPos({ top, left });
-    setHidden(false);
-  }, [editor]);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!editor) return;
 
-    const handleSelectionUpdate = () => updatePosition();
-    const handleBlur = () => setPos(null);
+    const handleSelectionUpdate = () => {
+      if (editor.state.selection.empty) {
+        setVisible(false);
+      } else {
+        setVisible(true);
+        setHidden(false);
+      }
+    };
+
+    // Use DOM focusout instead of editor blur so we can check if focus
+    // moved into the toolbar (e.g. a <select> dropdown) and skip hiding.
+    const handleFocusOut = (ev: FocusEvent) => {
+      if (containerRef.current?.contains(ev.relatedTarget as Node)) return;
+      setVisible(false);
+    };
 
     editor.on("selectionUpdate", handleSelectionUpdate);
-    editor.on("blur", handleBlur);
+    editor.view.dom.addEventListener("focusout", handleFocusOut);
 
     return () => {
       editor.off("selectionUpdate", handleSelectionUpdate);
-      editor.off("blur", handleBlur);
+      editor.view.dom.removeEventListener("focusout", handleFocusOut);
     };
-  }, [editor, updatePosition]);
+  }, [editor]);
 
   // Window-level Escape listener: hides toolbar while it is visible
   useEffect(() => {
-    if (!pos || hidden) return;
+    if (!visible || hidden) return;
     const onKeyDown = (ev: KeyboardEvent) => {
       if (ev.key === "Escape") {
         ev.stopPropagation();
@@ -96,24 +95,25 @@ export function FloatingToolbar({ editor }: Props) {
     };
     window.addEventListener("keydown", onKeyDown, { capture: true });
     return () => window.removeEventListener("keydown", onKeyDown, { capture: true });
-  }, [pos, hidden]);
+  }, [visible, hidden]);
 
-  if (!editor || !pos || hidden) return null;
+  if (!editor || !visible || hidden) return null;
 
   const e = editor;
 
   const toolbar = (
     <div
+      ref={containerRef}
       style={{
         position: "fixed",
-        top: pos.top,
-        left: pos.left,
+        bottom: "40px",
+        left: "50%",
         transform: "translateX(-50%)",
         zIndex: 9999,
       }}
       onMouseDown={(ev) => ev.preventDefault()}
     >
-      <div className="flex items-center gap-0.5 px-2 py-1 bg-white dark:bg-[#252525] border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg flex-wrap">
+      <div className="flex items-center gap-0.5 px-2 py-1 bg-white/70 dark:bg-[#252525]/80 backdrop-blur-xl backdrop-saturate-[180%] border border-white/40 dark:border-white/10 rounded-lg shadow-xl flex-wrap">
         {/* Heading */}
         <select
           className="text-xs border border-gray-200 dark:border-gray-600 rounded px-1.5 py-1 mr-1 bg-white dark:bg-[#2d2d2d] text-gray-700 dark:text-gray-300 cursor-pointer"
