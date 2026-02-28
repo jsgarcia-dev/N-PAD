@@ -4,11 +4,14 @@ import { useAppStore } from "../store/useAppStore";
 
 export function useAutoSave(tabId: string, content: string) {
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const { tabs, markDirty } = useAppStore();
+  const { tabs, markDirty, config } = useAppStore();
 
   useEffect(() => {
     const tab = tabs.find((t) => t.id === tabId);
-    if (!tab?.isDirty) return;
+    if (!tab?.isDirty || !tab.path) return;
+    if (!(config.auto_save ?? true)) return;
+
+    const intervalMs = (config.auto_save_interval ?? 30) * 1000;
 
     clearTimeout(timerRef.current);
     timerRef.current = setTimeout(async () => {
@@ -18,8 +21,8 @@ export function useAutoSave(tabId: string, content: string) {
       } catch (err) {
         console.error("Auto-save failed:", err);
       }
-    }, 2000);
+    }, intervalMs);
 
     return () => clearTimeout(timerRef.current);
-  }, [content, tabId]);
+  }, [content, tabId, config.auto_save, config.auto_save_interval]);
 }

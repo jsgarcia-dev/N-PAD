@@ -1,6 +1,11 @@
 .ProseMirror {
   min-height: calc(100vh - 140px);
-  padding: 1.5rem;
+  padding: var(--editor-padding, 1.5rem);
+  max-width: var(--editor-max-width, none);
+  line-height: var(--editor-line-height, 1.7);
+  font-family: var(--editor-font-family, inherit);
+  font-size: var(--editor-font-size, 16px);
+  margin: 0 auto;
   outline: none;
 }
 

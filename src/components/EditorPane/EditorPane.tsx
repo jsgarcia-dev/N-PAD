@@ -28,7 +28,7 @@ interface Props {
 }
 
 export function EditorPane({ tabId }: Props) {
-  const { tabs, updateTabContent, setActiveTab, isSearchOpen } = useAppStore();
+  const { tabs, updateTabContent, setActiveTab, isSearchOpen, config } = useAppStore();
   const tab = tabs.find((t) => t.id === tabId);
 
   const editor = useEditor({
@@ -71,6 +71,12 @@ export function EditorPane({ tabId }: Props) {
 
   const content = tabs.find((t) => t.id === tabId)?.content ?? "";
   useAutoSave(tabId, content);
+
+  // Apply spell_check setting to editor DOM
+  useEffect(() => {
+    if (!editor) return;
+    editor.view.dom.setAttribute("spellcheck", (config.spell_check ?? true) ? "true" : "false");
+  }, [editor, config.spell_check]);
 
   // Sync external content changes (file watcher) to editor
   useEffect(() => {

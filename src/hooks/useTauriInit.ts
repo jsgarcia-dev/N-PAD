@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { AppConfig } from "../types";
+import { applyCssVars } from "../utils/cssVars";
 import { useAppStore } from "../store/useAppStore";
 
 interface SessionTab {
@@ -62,6 +63,7 @@ export function useTauriInit() {
       .then((config) => {
         setConfig(config);
         document.documentElement.classList.toggle("dark", config.theme === "dark");
+        applyCssVars(config);
         // Only restore session if a workspace is already configured
         if (config.workspace_path) {
           restoreSession().catch((err) =>
