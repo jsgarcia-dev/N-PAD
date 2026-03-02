@@ -48,11 +48,6 @@ pub fn write_file(path: String, content: String) -> Result<(), String> {
     if let Some(parent) = Path::new(&path).parent() {
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
-    // Auto-backup before overwrite
-    if Path::new(&path).exists() {
-        let bak = format!("{}.bak", path);
-        let _ = fs::copy(&path, &bak);
-    }
     fs::write(&path, content).map_err(|e| e.to_string())
 }
 
@@ -120,18 +115,6 @@ mod tests {
         assert!(Path::new(&path).exists());
         delete_entry(path.clone()).unwrap();
         assert!(!Path::new(&path).exists());
-    }
-
-    #[test]
-    fn write_file_creates_backup() {
-        let dir = tempdir().unwrap();
-        let path = dir.path().join("note.md").to_string_lossy().to_string();
-        write_file(path.clone(), "original".to_string()).unwrap();
-        write_file(path.clone(), "updated".to_string()).unwrap();
-        let bak = format!("{}.bak", path);
-        assert!(Path::new(&bak).exists(), "Backup file should exist");
-        let bak_content = fs::read_to_string(&bak).unwrap();
-        assert_eq!(bak_content, "original");
     }
 
     #[test]

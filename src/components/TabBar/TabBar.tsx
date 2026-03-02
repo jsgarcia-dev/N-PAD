@@ -120,7 +120,7 @@ export function TabBar() {
             />
           ))}
           <button
-            onClick={openBlankTab}
+            onClick={() => openBlankTab()}
             title="Nova aba em branco"
             className="px-3 py-1.5 text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 text-base shrink-0 border-r border-gray-200 dark:border-gray-700"
           >

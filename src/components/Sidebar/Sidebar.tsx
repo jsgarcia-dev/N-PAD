@@ -6,11 +6,22 @@ import { FileTreeNode } from "./FileTreeNode";
 import { GlobalSearch } from "./GlobalSearch";
 
 export function Sidebar() {
-  const { fileTree, config, isGlobalSearchOpen, toggleGlobalSearch } =
+  const { fileTree, config, isGlobalSearchOpen, toggleGlobalSearch, toggleSidebar } =
     useAppStore();
   const { refresh } = useFileTree();
   const [newItemName, setNewItemName] = useState("");
   const [isCreating, setIsCreating] = useState<"file" | "folder" | null>(null);
+
+  async function openLocalFile() {
+    const path = await invoke<string | null>("open_file_dialog").catch(() => null);
+    if (!path) return;
+    const state = useAppStore.getState();
+    const existing = state.tabs.find((t) => t.path === path);
+    if (existing) { state.setActiveTab(existing.id); return; }
+    const content = await invoke<string>("read_file", { path }).catch(() => "");
+    const title = path.split(/[\\/]/).pop() ?? path;
+    state.openTab({ id: crypto.randomUUID(), path, title, content });
+  }
 
   useEffect(() => {
     refresh();
@@ -20,26 +31,23 @@ export function Sidebar() {
     if (!newItemName.trim() || !config.workspace_path) return;
     const sep = config.workspace_path.includes("\\") ? "\\" : "/";
 
-    try {
-      if (isCreating === "file") {
-        const name = newItemName.endsWith(".md")
-          ? newItemName
-          : `${newItemName}.md`;
-        await invoke("create_file", {
-          path: `${config.workspace_path}${sep}${name}`,
-        });
-      } else {
+    if (isCreating === "file") {
+      // Open blank tab — file is only saved to disk when the user presses Ctrl+S
+      const rawName = newItemName.endsWith(".md") ? newItemName.slice(0, -3) : newItemName;
+      useAppStore.getState().openBlankTab(rawName);
+    } else {
+      try {
         await invoke("create_dir_cmd", {
           path: `${config.workspace_path}${sep}${newItemName}`,
         });
+        refresh();
+      } catch (err) {
+        console.error("Create folder failed:", err);
       }
-    } catch (err) {
-      console.error("Create failed:", err);
     }
 
     setNewItemName("");
     setIsCreating(null);
-    refresh();
   }
 
   return (
@@ -57,6 +65,13 @@ export function Sidebar() {
           >
             🔍
           </button>
+          <button
+            className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 text-sm px-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700"
+            onClick={toggleSidebar}
+            title="Ocultar painel (Ctrl+B)"
+          >
+            ‹
+          </button>
           {!isGlobalSearchOpen && (
             <>
               <button
@@ -72,6 +87,13 @@ export function Sidebar() {
                 title="Nova pasta"
               >
                 📁+
+              </button>
+              <button
+                className="text-gray-400 hover:text-blue-600 text-xs px-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700"
+                onClick={openLocalFile}
+                title="Abrir arquivo do computador (Ctrl+O)"
+              >
+                📂
               </button>
             </>
           )}

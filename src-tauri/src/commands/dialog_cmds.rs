@@ -10,11 +10,15 @@ pub async fn pick_directory(app: AppHandle) -> Option<String> {
 }
 
 #[tauri::command]
-pub async fn save_file_dialog(app: AppHandle, default_name: String) -> Option<String> {
-    app.dialog()
+pub async fn save_file_dialog(app: AppHandle, default_name: String, default_dir: Option<String>) -> Option<String> {
+    let mut builder = app.dialog()
         .file()
         .add_filter("Markdown", &["md"])
-        .set_file_name(&default_name)
+        .set_file_name(&default_name);
+    if let Some(dir) = default_dir {
+        builder = builder.set_directory(dir);
+    }
+    builder
         .blocking_save_file()
         .map(|p| p.to_string())
 }

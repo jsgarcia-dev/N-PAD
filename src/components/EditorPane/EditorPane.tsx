@@ -15,6 +15,7 @@ import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
 import { TextStyle } from "@tiptap/extension-text-style";
 import { FontFamily } from "@tiptap/extension-font-family";
+import { Color } from "@tiptap/extension-color";
 import { FontSizeExtension } from "../../editor/extensions/FontSizeExtension";
 import { SearchAndReplaceExtension } from "../../editor/extensions/SearchAndReplaceExtension";
 import { SearchBar } from "../SearchBar/SearchBar";
@@ -47,6 +48,7 @@ export function EditorPane({ tabId }: Props) {
       TaskItem.configure({ nested: true }),
       TextStyle,
       FontFamily,
+      Color,
       FontSizeExtension,
       SearchAndReplaceExtension.configure({ disableRegex: true }),
     ],
@@ -78,14 +80,13 @@ export function EditorPane({ tabId }: Props) {
     editor.view.dom.setAttribute("spellcheck", (config.spell_check ?? true) ? "true" : "false");
   }, [editor, config.spell_check]);
 
-  // Sync external content changes (file watcher) to editor
+  // Sync file-watcher content changes into the editor (only when file is clean)
   useEffect(() => {
     if (!editor || !tab || tab.isDirty) return;
-    const current = editor.getHTML();
-    if (current !== tab.content) {
+    if (editor.getHTML() !== tab.content) {
       editor.commands.setContent(tab.content, { emitUpdate: false });
     }
-  }, [tab?.content, editor]);
+  }, [tab?.content]);
 
   if (!tab) return null;
 

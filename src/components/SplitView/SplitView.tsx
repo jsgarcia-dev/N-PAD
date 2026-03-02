@@ -23,7 +23,7 @@ export function SplitView() {
           ].join(" ")}
         >
           {hasActiveTab ? (
-            <EditorPane tabId={activeTabId} />
+            <EditorPane key={activeTabId} tabId={activeTabId} />
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-gray-400 dark:text-gray-500 gap-3">
               <span className="text-4xl">📝</span>
@@ -38,7 +38,7 @@ export function SplitView() {
         {/* Split pane */}
         {hasSplitTab && (
           <div className="flex flex-col w-1/2 overflow-hidden">
-            <EditorPane tabId={splitTabId} />
+            <EditorPane key={splitTabId} tabId={splitTabId} />
           </div>
         )}
       </div>

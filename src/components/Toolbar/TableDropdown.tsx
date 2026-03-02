@@ -17,7 +17,7 @@ export function TableDropdown({ editor }: Props) {
       >
         ⊞
       </button>
-      <div className="hidden group-hover:block absolute top-full left-0 bg-white dark:bg-[#252525] border border-gray-200 dark:border-gray-700 rounded shadow-lg py-1 z-50 min-w-[180px]">
+      <div className="hidden group-hover:block absolute bottom-full left-0 mb-1 bg-white dark:bg-[#252525] border border-gray-200 dark:border-gray-700 rounded shadow-lg py-1 z-50 min-w-[180px]">
         <button
           onClick={() =>
             e

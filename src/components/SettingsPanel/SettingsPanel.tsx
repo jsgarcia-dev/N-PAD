@@ -34,6 +34,8 @@ function Toggle({ value, onChange }: { value: boolean; onChange: (v: boolean) =>
 
 const FONT_FAMILIES = [
   { label: "Padrão", value: "" },
+  { label: "Geist", value: "Geist, sans-serif" },
+  { label: "JetBrains Mono", value: "'JetBrains Mono', monospace" },
   { label: "Inter", value: "Inter, sans-serif" },
   { label: "Georgia", value: "Georgia, serif" },
   { label: "Verdana", value: "Verdana, sans-serif" },

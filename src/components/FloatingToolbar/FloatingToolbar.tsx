@@ -5,6 +5,108 @@ import { ColorPickerDropdown } from "../Toolbar/ColorPickerDropdown";
 import { CalcPopup } from "../Toolbar/CalcPopup";
 import { TableDropdown } from "../Toolbar/TableDropdown";
 
+// 30 cores — 5 linhas × 6 colunas, organizadas por matiz
+const FONT_COLORS = [
+  // Neutros
+  { label: "Preto",         value: "#000000" },
+  { label: "Grafite",       value: "#1f2937" },
+  { label: "Cinza escuro",  value: "#4b5563" },
+  { label: "Cinza",         value: "#9ca3af" },
+  { label: "Prata",         value: "#d1d5db" },
+  { label: "Branco",        value: "#ffffff" },
+  // Vermelhos / Laranjas
+  { label: "Vinho",         value: "#7f1d1d" },
+  { label: "Vermelho",      value: "#dc2626" },
+  { label: "Coral",         value: "#f87171" },
+  { label: "Marrom",        value: "#92400e" },
+  { label: "Laranja",       value: "#f97316" },
+  { label: "Pêssego",       value: "#fdba74" },
+  // Amarelos / Verdes
+  { label: "Âmbar",         value: "#b45309" },
+  { label: "Amarelo",       value: "#eab308" },
+  { label: "Limão",         value: "#fde047" },
+  { label: "Verde escuro",  value: "#14532d" },
+  { label: "Verde",         value: "#16a34a" },
+  { label: "Verde claro",   value: "#86efac" },
+  // Azuis / Teais
+  { label: "Marinho",       value: "#1e3a8a" },
+  { label: "Azul",          value: "#2563eb" },
+  { label: "Céu",           value: "#93c5fd" },
+  { label: "Petróleo",      value: "#0f766e" },
+  { label: "Teal",          value: "#14b8a6" },
+  { label: "Turquesa",      value: "#67e8f9" },
+  // Roxos / Rosas
+  { label: "Roxo escuro",   value: "#4c1d95" },
+  { label: "Roxo",          value: "#7c3aed" },
+  { label: "Lilás",         value: "#c4b5fd" },
+  { label: "Carmesim",      value: "#9f1239" },
+  { label: "Rosa",          value: "#ec4899" },
+  { label: "Rosa claro",    value: "#fbcfe8" },
+];
+
+function FontColorPicker({ editor }: { editor: Editor }) {
+  const [open, setOpen] = useState(false);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const current = editor.getAttributes("textStyle")?.color ?? "";
+
+  useEffect(() => {
+    if (!open) return;
+    function onDown(e: MouseEvent) {
+      const t = e.target as Element;
+      if (btnRef.current?.contains(t)) return;
+      if (t.closest?.(".ft-popup")) return;
+      setOpen(false);
+    }
+    document.addEventListener("mousedown", onDown, true);
+    return () => document.removeEventListener("mousedown", onDown, true);
+  }, [open]);
+
+  const rect = open && btnRef.current ? btnRef.current.getBoundingClientRect() : null;
+
+  return (
+    <div className="shrink-0">
+      <button
+        ref={btnRef}
+        onMouseDown={(e) => { e.preventDefault(); setOpen((o) => !o); }}
+        title="Cor da fonte"
+        className="px-1.5 py-1 text-sm rounded hover:bg-gray-200 dark:hover:bg-gray-700 flex flex-col items-center gap-0.5"
+      >
+        <span className="font-bold text-gray-700 dark:text-gray-300 leading-none">A</span>
+        <span className="w-4 h-1 rounded-sm" style={{ background: current || "#000000" }} />
+      </button>
+      {rect && createPortal(
+        <div
+          className="ft-popup fixed p-2 bg-white dark:bg-[#252525] border border-gray-200 dark:border-gray-700 rounded shadow-lg"
+          style={{ bottom: window.innerHeight - rect.top + 4, left: rect.left, zIndex: 10001, width: 196 }}
+        >
+          <div className="flex items-center justify-between mb-1.5">
+            <p className="text-xs text-gray-400">Cor da fonte</p>
+            <button
+              onMouseDown={(e) => { e.preventDefault(); editor.chain().focus().unsetColor().run(); setOpen(false); }}
+              className="text-xs text-gray-400 hover:text-red-500 px-1.5 py-0.5 rounded hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+              title="Remover cor"
+            >
+              ✕ Remover
+            </button>
+          </div>
+          <div className="grid gap-1" style={{ gridTemplateColumns: "repeat(6, 1fr)" }}>
+            {FONT_COLORS.map((c) => (
+              <button
+                key={c.value}
+                onMouseDown={(e) => { e.preventDefault(); editor.chain().focus().setColor(c.value).run(); setOpen(false); }}
+                className="w-6 h-6 rounded border border-gray-300 dark:border-gray-600 hover:scale-110 transition-transform"
+                style={{ background: c.value }}
+                title={c.label}
+              />
+            ))}
+          </div>
+        </div>,
+        document.body
+      )}
+    </div>
+  );
+}
+
 const FONT_FAMILIES = [
   { label: "Padrão", value: "" },
   { label: "Arial", value: "Arial, sans-serif" },
@@ -54,6 +156,7 @@ interface Props {
 export function FloatingToolbar({ editor }: Props) {
   const [visible, setVisible] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [pinned, setPinned] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -68,36 +171,47 @@ export function FloatingToolbar({ editor }: Props) {
       }
     };
 
-    // Use DOM focusout instead of editor blur so we can check if focus
-    // moved into the toolbar (e.g. a <select> dropdown) and skip hiding.
-    const handleFocusOut = (ev: FocusEvent) => {
-      if (containerRef.current?.contains(ev.relatedTarget as Node)) return;
+    // Hide when mousedown lands outside BOTH the editor and the toolbar.
+    // Using capture so we run before any child handler; checking the target
+    // directly avoids the relatedTarget=null issue that plagued focusout.
+    const handleDocMouseDown = (ev: MouseEvent) => {
+      const target = ev.target as Element;
+      if (containerRef.current?.contains(target as Node)) return; // inside toolbar
+      if (editor.view.dom.contains(target as Node)) return;        // inside editor
+      if (target.closest?.(".ft-popup")) return;                   // inside portal popup
       setVisible(false);
+      setPinned(false);
     };
 
     editor.on("selectionUpdate", handleSelectionUpdate);
-    editor.view.dom.addEventListener("focusout", handleFocusOut);
+    document.addEventListener("mousedown", handleDocMouseDown, true);
 
     return () => {
       editor.off("selectionUpdate", handleSelectionUpdate);
-      editor.view.dom.removeEventListener("focusout", handleFocusOut);
+      document.removeEventListener("mousedown", handleDocMouseDown, true);
     };
   }, [editor]);
 
-  // Window-level Escape listener: hides toolbar while it is visible
+  // Ctrl+Shift+T: toggle pinned toolbar
+  // Escape: hide toolbar
   useEffect(() => {
-    if (!visible || hidden) return;
     const onKeyDown = (ev: KeyboardEvent) => {
-      if (ev.key === "Escape") {
+      if (ev.ctrlKey && ev.shiftKey && ev.key === "T") {
+        ev.preventDefault();
+        setPinned((p) => !p);
+        setHidden(false);
+      }
+      if (ev.key === "Escape" && (visible || pinned) && !hidden) {
         ev.stopPropagation();
         setHidden(true);
+        setPinned(false);
       }
     };
     window.addEventListener("keydown", onKeyDown, { capture: true });
     return () => window.removeEventListener("keydown", onKeyDown, { capture: true });
-  }, [visible, hidden]);
+  }, [visible, pinned, hidden]);
 
-  if (!editor || !visible || hidden) return null;
+  if (!editor || (!visible && !pinned) || hidden) return null;
 
   const e = editor;
 
@@ -111,9 +225,8 @@ export function FloatingToolbar({ editor }: Props) {
         transform: "translateX(-50%)",
         zIndex: 9999,
       }}
-      onMouseDown={(ev) => ev.preventDefault()}
     >
-      <div className="flex items-center gap-0.5 px-2 py-1 bg-white/70 dark:bg-[#252525]/80 backdrop-blur-xl backdrop-saturate-[180%] border border-white/40 dark:border-white/10 rounded-lg shadow-xl flex-wrap">
+      <div className="flex items-center gap-0.5 px-2 py-1 bg-white/70 dark:bg-[#252525]/80 backdrop-blur-xl backdrop-saturate-[180%] border border-white/40 dark:border-white/10 rounded-lg shadow-xl overflow-x-auto max-w-[96vw]" style={{ scrollbarWidth: "none" }}>
         {/* Heading */}
         <select
           className="text-xs border border-gray-200 dark:border-gray-600 rounded px-1.5 py-1 mr-1 bg-white dark:bg-[#2d2d2d] text-gray-700 dark:text-gray-300 cursor-pointer"
@@ -199,6 +312,7 @@ export function FloatingToolbar({ editor }: Props) {
 
         <Sep />
 
+        <FontColorPicker editor={e} />
         <ColorPickerDropdown editor={editor} />
         <CalcPopup editor={editor} />
       </div>

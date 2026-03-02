@@ -9,6 +9,8 @@ import { WelcomeScreen } from "./components/WelcomeScreen";
 import { Sidebar } from "./components/Sidebar/Sidebar";
 import { SplitView } from "./components/SplitView/SplitView";
 import { StatusBar } from "./components/StatusBar/StatusBar";
+import { SettingsPanel } from "./components/SettingsPanel/SettingsPanel";
+import { TitleBar } from "./components/TitleBar/TitleBar";
 import "./index.css";
 
 function App() {
@@ -111,7 +113,8 @@ function App() {
       }
       // Helper to open Save As dialog and persist
       async function saveAs(tabId: string, defaultName: string) {
-        const path = await invoke<string | null>("save_file_dialog", { defaultName });
+        const workspacePath = useAppStore.getState().config.workspace_path ?? undefined;
+        const path = await invoke<string | null>("save_file_dialog", { defaultName, defaultDir: workspacePath });
         if (!path) return;
         const finalPath = path.endsWith(".md") ? path : `${path}.md`;
         const current = useAppStore.getState().tabs.find((t) => t.id === tabId);
@@ -154,6 +157,7 @@ function App() {
   if (isZenMode) {
     return (
       <div className="flex flex-col h-screen bg-white dark:bg-[#1e1e1e] overflow-hidden">
+        <TitleBar />
         <div className="flex-1 overflow-hidden max-w-3xl mx-auto w-full">
           <SplitView />
         </div>
@@ -166,18 +170,28 @@ function App() {
 
   return (
     <div className="flex flex-col h-screen bg-white dark:bg-[#1e1e1e] text-gray-900 dark:text-gray-100 overflow-hidden">
+      <TitleBar />
       <div className="flex flex-1 overflow-hidden">
-        {isSidebarVisible && (
+        {isSidebarVisible ? (
           <div
             className="no-print shrink-0 overflow-hidden"
             style={{ width: "var(--sidebar-width)" }}
           >
             <Sidebar />
           </div>
+        ) : (
+          <button
+            className="no-print shrink-0 w-5 flex items-center justify-center text-gray-300 dark:text-gray-600 hover:text-gray-500 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            onClick={() => useAppStore.getState().toggleSidebar()}
+            title="Mostrar painel (Ctrl+B)"
+          >
+            ›
+          </button>
         )}
         <SplitView />
       </div>
       <StatusBar />
+      <SettingsPanel />
     </div>
   );
 }
